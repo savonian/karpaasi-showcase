@@ -1,0 +1,18 @@
+.analysis-details > summary, .record-detail summary, .workout-wrap summary {
+  cursor:pointer; font-weight:650; padding-block:9px;
+}
+.analysis-details[open] > summary { margin-bottom:12px }
+.analysis-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.analysis-fields input, .analysis-fields select { width:100%; min-width:0 }
+.analysis-period { padding-block:12px; border-bottom:1px solid var(--line) }
+.analysis-period p { margin:5px 0 }
+.analysis-period small, .annotation-row small { display:block; color:var(--muted) }
+.quick-target { display:flex; gap:4px; flex-wrap:wrap }
+.quick-target button { border:1px solid var(--line); border-radius:6px; flex:1 0 auto; padding:7px 8px; min-height:40px }
+.quick-target button[aria-pressed=true] { background:var(--ink); color:var(--card) }
+.annotation-row { display:flex; align-items:center; gap:10px; border-top:1px solid var(--line); padding-top:9px }
+.annotation-row > span { flex:1; overflow-wrap:anywhere }
+.analysis-details [hidden], [data-custom][hidden] { display:none }
+[data-trends] .zone-chips { font-size:13px; gap:8px; font-variant-numeric:tabular-nums }
+.analysis-details > div, .analysis-details [data-comparison] { min-width:0 }
+.analysis-details select { width:100%; text-overflow:ellipsis }

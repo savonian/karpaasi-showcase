@@ -1,0 +1,58 @@
+name: Android
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - run: node --test tests/*.test.cjs
+      - name: Exercise the training interface in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/karpaasi-browser" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.62.1
+          export KARPAASI_PLAYWRIGHT="$RUNNER_TEMP/karpaasi-browser/node_modules/playwright-core"
+          export KARPAASI_CHROMIUM="$(command -v google-chrome)"
+          node --test tests/*.browser.cjs
+      - name: Provision the Android 14 and 15 Robolectric test frameworks
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_dir="$RUNNER_TEMP/karpaasi-test-sdk"
+          mkdir -p "$sdk_dir"
+          fetch_sdk() {
+            local version="$1" checksum="$2" name path base
+            name="android-all-instrumented-$version.jar"
+            path="org/robolectric/android-all-instrumented/$version/$name"
+            for base in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2; do
+              if curl --fail --location --silent --show-error --retry 2 "$base/$path" -o "$sdk_dir/$name" &&
+                 echo "$checksum  $sdk_dir/$name" | sha256sum --check; then return; fi
+            done
+            return 1
+          }
+          fetch_sdk 14-robolectric-10818077-i7 3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701
+          fetch_sdk 15-robolectric-12650502-i7 33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f
+          echo "JAVA_TOOL_OPTIONS=-Drobolectric.offline=true -Drobolectric.dependency.dir=$sdk_dir" >> "$GITHUB_ENV"
+          # Robolectric retains Android singletons between suites in a reused test JVM.
+          cat > "$RUNNER_TEMP/karpaasi-tests.gradle" <<'GRADLE'
+          allprojects {
+            tasks.withType(Test).configureEach {
+              forkEvery = 1
+              testLogging.exceptionFormat = 'full'
+            }
+          }
+          GRADLE
+      - run: ./gradlew --no-daemon -I "$RUNNER_TEMP/karpaasi-tests.gradle" :app:testDebugUnitTest :app:lintDebug :app:assembleRelease

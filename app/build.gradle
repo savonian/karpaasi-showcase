@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'fi.karpaasi.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'fi.karpaasi.showcase'
+        minSdk 33
+        targetSdk 35
+        versionCode 5
+        versionName '1.3.1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    kotlinOptions { jvmTarget = '21' }
+    packaging { resources.excludes += ['META-INF/INDEX.LIST'] }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'com.github.polarofficial:polar-ble-sdk:8.6.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'org.robolectric:robolectric:4.15.1'
+}

@@ -1,0 +1,22 @@
+.history-workouts {min-width:0}
+.history-workouts>.section-heading {margin-bottom:8px}
+.history-switch {display:inline-flex;gap:3px;padding:3px;background:var(--soft);border-radius:9px;margin-bottom:12px}
+.history-switch button {display:inline-flex;align-items:center;gap:6px;border-radius:7px;padding:8px 14px;min-height:42px;font-weight:650}
+.history-switch button[aria-pressed=true] {background:var(--card);box-shadow:0 1px 3px #142c2624}
+.history-switch .ic {width:17px;height:17px}
+.history-tools {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;margin-bottom:12px}
+.history-tools .history-switch {margin-bottom:0}
+.sample-link {font-size:13px}
+.workout-list {padding-block:4px}
+.workout-list>.line-item:first-child {border-top:0}
+.export-dates {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.export-dates input {min-width:0;width:100%}
+.workout-exports [hidden] {display:none}
+.export-format {border-top:1px solid var(--line);padding-top:15px;gap:8px}
+.export-format .text-action {justify-self:center}
+.export-count,.export-status {font-size:14px;color:var(--ink);font-weight:600}
+.export-status:empty {display:none}
+.workout-exports summary {cursor:pointer;padding-block:7px;color:var(--muted);font-size:14px}
+.workout-exports textarea {display:block;width:100%;min-height:130px;margin-top:6px;font:13px/1.45 monospace}
+.extra-exports {border-top:1px solid var(--line);padding-top:4px}
+.extra-exports .buttons {margin-top:10px}

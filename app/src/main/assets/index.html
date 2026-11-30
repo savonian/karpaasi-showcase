@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>KARPAASI</title>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="heart-chart.css"><link rel="stylesheet" href="analysis.css">
+  <link rel="stylesheet" href="history-calendar.css"><link rel="stylesheet" href="workout-exports.css">
+  <script defer src="planner.js"></script><script defer src="recording.js"></script>
+  <script defer src="heart-model.js"></script><script defer src="heart-chart.js"></script><script defer src="analysis.js"></script>
+  <script defer src="workout-report.js"></script><script defer src="workout-exports.js"></script><script defer src="history-calendar.js"></script><script defer src="sample-workout.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+  <header class="mast"><div class="mast-in">
+    <button id="brand" aria-label="KARPAASI Today"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="#ff8857" d="M35 2a4 4 0 1 0 .1 0Z"/><path fill="currentColor" d="m0 27 15-23 8 12 8-11 16 22H36l-5-8-8 11-8-12-6 9Z"/></svg>KARPAASI</button>
+    <nav class="topnav" aria-label="Training views"></nav>
+    <button id="profile" aria-label="Profile and settings" title="Profile and settings"></button>
+  </div></header>
+  <main id="main"></main>
+  <nav class="bottomnav" aria-label="Training views"></nav>
+  <dialog id="sheet" aria-labelledby="sheet-title"><header><h2 id="sheet-title"></h2><button id="sheet-close" aria-label="Close"></button></header><div id="sheet-body"></div></dialog>
+  <div id="toast" role="status"></div>
+</body></html>

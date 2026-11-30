@@ -1,0 +1,66 @@
+.hc-panel {min-width:0}
+.hc-toolbar,.hc-month,.hc-controls,.hc-workout,.hc-linked {display:flex;align-items:center}
+.hc-toolbar {justify-content:space-between;gap:8px}
+.hc-month {position:relative;min-width:0;gap:4px;font:700 clamp(25px,4vw,34px)/1.1 var(--display);letter-spacing:-.015em;min-height:44px;margin:0}
+.hc-month>.ic {width:15px;height:15px;margin-top:3px}
+.hc-month select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.hc-month:focus-within {border-radius:5px;outline:2px solid var(--accent);outline-offset:2px}
+.hc-controls {gap:2px;flex:none}
+.hc-controls button {display:inline-grid;place-items:center;min-width:40px;min-height:44px;padding:4px;border-radius:7px;color:var(--ink)}
+.hc-controls button:hover,.hc-day:hover,.hc-workout:hover {background:var(--wash)}
+.hc-controls .hc-today {font-size:12px;font-weight:700;color:var(--accent);padding-inline:8px}
+.hc-summary,.hc-empty,.hc-plan small,.hc-workout small {color:var(--muted);font-size:13px;line-height:1.45}
+.hc-summary {margin:1px 0 14px;font-variant-numeric:tabular-nums}
+.hc-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.hc-weekday {text-align:center;font-weight:650;font-size:11px;color:var(--muted);padding:3px 0 6px}
+.hc-day {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:47px;line-height:1;border:1px solid transparent;border-radius:7px;padding:4px 1px 3px;font-variant-numeric:tabular-nums}
+.hc-number {font-weight:620;font-size:15px;line-height:1.1}
+.hc-day.hc-trained {background:var(--wash)}
+.hc-day[aria-current="date"] {border-color:var(--muted)}
+.hc-day[aria-pressed="true"],.hc-day[aria-pressed="true"]:hover {background:#234b38;color:white;border-color:#234b38}
+.hc-count {position:absolute;right:2px;top:2px;border-radius:6px;padding:2px 3px;background:var(--card);color:var(--ink);font-weight:750;font-size:9px;line-height:1}
+.hc-marks {display:flex;justify-content:center;align-items:center;height:13px;gap:2px}
+.hc-sport {color:var(--ink)}
+.hc-sport.hc-cycling {--hc-color:#9c4122;--hc-wash:#fae2d3}
+.hc-sport.hc-tennis {--hc-color:#52651c;--hc-wash:#e9efd5}
+.hc-sport.hc-strength {--hc-color:#605381;--hc-wash:#eeebf7}
+.hc-sport.hc-running {--hc-color:#975b1a;--hc-wash:#f9e9ce}
+.hc-sport.hc-skiing {--hc-color:#30677b;--hc-wash:#ddedf0}
+.hc-sport.hc-mobility {--hc-color:#37705e;--hc-wash:#e1efe7}
+.hc-marks .hc-sport {display:grid;place-items:center;color:var(--hc-color,var(--muted));font-size:9px;font-weight:750}
+.hc-marks .ic {width:13px;height:13px;stroke-width:2.1}
+.hc-day[aria-pressed="true"] .hc-marks .hc-sport {color:#eff7df}
+.hc-agenda {border-top:1px solid var(--line);margin-top:15px;padding-top:14px}
+.hc-agenda h3 {font:700 21px/1.15 var(--display);margin:0 0 6px}
+.hc-workout {width:100%;text-align:start;gap:9px;padding:9px 0;min-height:54px;border-bottom:1px solid var(--line)}
+.hc-workout:last-child {border-bottom:0}
+.hc-workout>.hc-sport {flex:0 0 34px;width:34px;height:34px;border-radius:8px;background:var(--hc-wash,var(--wash));color:var(--hc-color,var(--muted));display:grid;place-items:center;font-size:12px;font-weight:680}
+.hc-workout>.hc-sport .ic {width:19px;height:19px}
+.hc-workout>.ic,.hc-linked>.ic {width:15px;height:15px;color:var(--muted)}
+.hc-text {flex:1;min-width:0}
+.hc-text strong,.hc-text small,.hc-plan li>strong,.hc-plan li>small {display:block;overflow-wrap:anywhere}
+.hc-text strong {font-size:15px}
+.hc-text small,.hc-plan small {font-size:12px;margin-top:2px}
+.hc-time {font-size:12px;font-weight:680;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hc-empty {margin:8px 0 2px}
+.hc-plan {margin-top:10px;font-size:13px}
+.hc-plan summary {cursor:pointer;min-height:42px;padding:12px 0 8px;font-weight:650;color:var(--muted)}
+.hc-plan summary span {font-size:11px;border:1px solid var(--line);padding:1px 5px;border-radius:5px;margin-inline-start:3px}
+.hc-plan ul {list-style:none;padding:0;margin:0}
+.hc-plan li {border-inline-start:2px solid var(--line);margin-block:7px;padding:2px 0 2px 10px}
+.hc-plan li>strong {font-weight:600}
+.hc-linked {color:var(--accent);min-height:42px;font-size:12px;font-weight:650;padding:4px 0;gap:3px}
+@media (max-width:360px) {
+  .hc-controls button {min-width:35px}
+  .hc-controls .hc-today {padding-inline:3px}
+  .hc-count {font-size:8px;right:0;top:1px}
+}
+@media (prefers-color-scheme:dark) {
+  .hc-sport.hc-cycling {--hc-color:#f5b28e;--hc-wash:#49352c}
+  .hc-sport.hc-tennis {--hc-color:#cbdb8f;--hc-wash:#3a412b}
+  .hc-sport.hc-strength {--hc-color:#c9bae7;--hc-wash:#3c354a}
+  .hc-sport.hc-running {--hc-color:#edc08a;--hc-wash:#463a2c}
+  .hc-sport.hc-skiing {--hc-color:#b2d6df;--hc-wash:#2c4249}
+  .hc-sport.hc-mobility {--hc-color:#a9d7c3;--hc-wash:#2d4137}
+  .hc-day[aria-pressed="true"] {border-color:#a7c6a9}
+}
