@@ -90,11 +90,11 @@ test('the synthetic workout uses the production chart without entering the recor
   await p.getByRole('button',{name:'Explore sample workout'}).click();
   await p.locator('.hr-series .hr-intensity:nth-child(5)').waitFor();
   assert.match(await p.locator('main').innerText(),/Synthetic sample/);
-  assert.match(await p.locator('.sample-coverage').innerText(),/29:30 covered · 0:30 gap/);
+  assert.match(await p.locator('.sample-coverage').innerText(),/29:30 covered, 0:30 gap/);
   assert.equal(await p.locator('.sample-zone progress').evaluateAll(bars=>bars.reduce((sum,b)=>sum+b.value,0)),1770000);
   await p.getByRole('button',{name:'Expand heart-rate chart'}).click();
   const modal=p.getByRole('dialog');
-  assert.match(await modal.locator('.hr-session-name').innerText(),/Synthetic sample/);
+  assert.equal(await modal.locator('.hr-session-name').innerText(),'Cycling intervals (synthetic sample)');
   await modal.getByRole('button',{name:'Select range'}).click();
   const box=await modal.locator('canvas').boundingBox();
   await p.mouse.move(box.x+48,box.y+70);await p.mouse.down();await p.mouse.move(box.x+180,box.y+70,{steps:5});await p.mouse.up();

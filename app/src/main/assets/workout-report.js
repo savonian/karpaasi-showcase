@@ -91,15 +91,15 @@
     const classified = times.reduce((sum,n) => sum + (n ?? 0), 0);
     if (classified > covered) return null;
     const source = sources.get(profile?.source) || "source unrecorded";
-    const profileText = bands.length+"-zone · upper-zone starts "+
-      bounds.map(n => n ?? "?").join("/")+" bpm · "+source+(recovery ? " · recovery snapshot" : "");
+    const profileText = bands.length+"-zone, upper-zone starts "+
+      bounds.map(n => n ?? "?").join("/")+" bpm, "+source+(recovery ? ", recovery snapshot" : "");
     return {profileText, names:bands.map(b => b.name), times, unattributed:covered-classified};
   }
 
   function distribution(z) {
     const fields = z.names.map((name,i) => name+" "+(z.times[i] == null ? "?" : elapsed(z.times[i])));
     if (z.unattributed) fields.push("unclassified or unattributed "+elapsed(z.unattributed));
-    return fields.join(" · ");
+    return fields.join(", ");
   }
 
   function addZoneTotal(groups, view) {
@@ -125,7 +125,7 @@
       words.push((lo && hi ? lo+"–"+hi : lo ? "≥"+lo : "≤"+hi)+" bpm");
     } else if (t.type === "zone" || t.type === "custom") words.push("bpm unconfigured");
     if (text(t.cue)) words.push(text(t.cue));
-    return words.join(" · ");
+    return words.join(", ");
   }
 
   function workoutSection(row, index, totals) {
@@ -135,11 +135,11 @@
     const manual = s.manual === true || s.entryType === "manual-entry" || s.entryType === "manual-timer";
     const active = ms(s.activeMs), wallTime = ms(s.elapsedMs), covered = coverage(s,active,manual);
     const local = row.date ? row.date.day+" "+row.date.time : "date unknown";
-    const reference = "Workout "+index+" · "+local;
+    const reference = "Workout "+index+", "+local;
     const source = manual ? "manual" : s.entryType === "h10-memory" ? "H10 memory" :
       s.entryType === "sensor-workout" ? "H10 live" : "";
     const title = text(s.title) || text(cfg.title);
-    const lines = [[reference,sport,title && title !== sport ? title : "",source].filter(Boolean).join(" · ")];
+    const lines = [[reference,sport,title && title !== sport ? title : "",source].filter(Boolean).join(", ")];
     if (!totals.sports.has(sport)) totals.sports.set(sport,{count:0,active:0,unknown:0});
     const category = totals.sports.get(sport);
     category.count++;
@@ -148,42 +148,42 @@
     const spans = ["Active "+elapsed(active)];
     if (wallTime !== active || wallTime == null) spans.push("elapsed "+elapsed(wallTime));
     if (s.startTimeSource === "user-assigned") spans.push("start time assigned by user");
-    lines.push(spans.join(" · "));
+    lines.push(spans.join(", "));
     if (covered == null) totals.unknownCoverage++;
     else {
       totals.covered += covered;
       if (active != null) { totals.knownActive += active; totals.pairedCoverage += covered; }
     }
     if (manual) {
-      lines.push("Manual entry · no sensor HR");
+      lines.push("Manual entry without sensor HR");
     } else {
       const average = covered === 0 ? null : hr(s.avgHr);
       const heartLine = ["HR avg "+(average ?? "?")+" / max "+(hr(s.maxHr) ?? "?")+" bpm",
         "valid HR "+elapsed(covered)];
       if (covered != null && active != null) heartLine.push("missing "+elapsed(active-covered));
-      lines.push(heartLine.join(" · "));
+      lines.push(heartLine.join(", "));
     }
     const rpe = c.rpe ?? s.rpe;
     if (row.date) addWeek(totals.weeks,row.date.day,active,rpe);
     const efforts = [["RPE",rpe],["breathing difficulty",c.breathing],["leg fatigue",c.legs]]
       .filter(([,v]) => Number.isInteger(v) && v >= 0 && v <= 10)
       .map(([k,v]) => k+" "+v+"/10");
-    if (efforts.length) lines.push(efforts.join(" · "));
+    if (efforts.length) lines.push(efforts.join(", "));
     if (text(c.bikeId) || ms(c.rpm) != null || text(c.resistance)) {
       lines.push(["Bike workload",text(c.bikeId),ms(c.rpm) == null ? "" : c.rpm+" rpm",
-        text(c.resistance) ? "resistance "+text(c.resistance) : ""].filter(Boolean).join(" · "));
+        text(c.resistance) ? "resistance "+text(c.resistance) : ""].filter(Boolean).join(", "));
     }
     if (Number.isFinite(s.kcal) && s.kcal >= 0) {
       const method = s.calorieMethod === "hr" ? "HR" : s.calorieMethod === "activity" ? "activity/MET" : "";
       const estimatedTime = ms(s.calorieCoverageMs);
-      lines.push("Energy estimate ~"+s.kcal+" kcal"+(method ? " · "+method : "")+
-        (estimatedTime != null && estimatedTime !== active ? " · covers "+elapsed(estimatedTime) : ""));
+      lines.push("Energy estimate ~"+s.kcal+" kcal"+(method ? ", "+method : "")+
+        (estimatedTime != null && estimatedTime !== active ? ", covers "+elapsed(estimatedTime) : ""));
     }
     if (!manual && covered !== 0) {
       const z = zoneView(recordedProfile(s),s.zoneMs,covered,!!s.recoveryZoneProfile);
       if (z) {
         addZoneTotal(totals.original,z);
-        lines.push("Recorded "+z.profileText+" · "+distribution(z));
+        lines.push("Recorded "+z.profileText+", "+distribution(z));
       } else {
         lines.push("Recorded zone distribution unavailable");
         if (covered != null) totals.unattributed += covered;
@@ -194,17 +194,17 @@
       const z = zoneView(d.profile,d.zoneMs,coverage(d,active,false),false);
       if (z) {
         addZoneTotal(totals.derived,z);
-        lines.push("Explicit reclassification · "+z.profileText+" · "+distribution(z));
-      } else lines.push("Explicit reclassification · distribution unavailable");
+        lines.push("Explicit reclassification, "+z.profileText+", "+distribution(z));
+      } else lines.push("Explicit reclassification, distribution unavailable");
     }
     const planned = targetLabel(cfg.target);
     const switches = list(s.targetChanges).filter(e => e && typeof e === "object");
-    if (planned) lines.push("Planned target · "+planned);
+    if (planned) lines.push("Planned target, "+planned);
     for (const event of switches) {
       const target = targetLabel(event.target);
       const label = event.choice === "planned" ? "return to plan" : event.choice === "custom" && target ?
         "custom "+target : target || text(event.choice) || "unspecified";
-      lines.push("Target switch at "+elapsed(ms(event.elapsedMs))+" elapsed · "+label);
+      lines.push("Target switch at "+elapsed(ms(event.elapsedMs))+" elapsed, "+label);
     }
     if (ms(s.timeInTargetMs) != null && covered > 0 &&
       (s.timeInTargetMs > 0 || cfg.target?.resolved || switches.length || list(cfg.phases).some(p => p?.target?.resolved))) {
@@ -217,14 +217,14 @@
     }
     for (const mark of marks) {
       const end = ms(mark.endMs);
-      lines.push("Mark "+elapsed(mark.startMs)+(end != null ? "–"+elapsed(end) : "")+" elapsed · "+text(mark.label));
+      lines.push("Mark "+elapsed(mark.startMs)+(end != null ? "–"+elapsed(end) : "")+" elapsed, "+text(mark.label));
     }
     const tags = list(c.tags).map(text).filter(Boolean);
-    if (tags.length) lines.push("Tags · "+tags.join(", "));
+    if (tags.length) lines.push("Tags, "+tags.join(", "));
     const notes = text(c.notes ?? s.notes), planNotes = text(cfg.notes);
-    if (planNotes && planNotes !== notes) lines.push("Plan note · "+planNotes);
-    if (notes) lines.push((!text(c.notes) && notes === planNotes ? "Plan note" : "Notes")+" · "+notes);
-    return {reference:reference+(sports.has(sportId) ? " · "+sport : ""), body:lines.join("\n")};
+    if (planNotes && planNotes !== notes) lines.push("Plan note, "+planNotes);
+    if (notes) lines.push((!text(c.notes) && notes === planNotes ? "Plan note" : "Notes")+", "+notes);
+    return {reference:reference+(sports.has(sportId) ? ", "+sport : ""), body:lines.join("\n")};
   }
 
   function totalTime(value, unknown, groupSize) {
@@ -232,14 +232,14 @@
   }
 
   function weeklyTrend(weeks) {
-    const lines = ["Weekly training · Monday starts in Helsinki · weeks with no recorded workouts omitted"];
+    const lines = ["Weekly training, Monday starts in Helsinki, weeks with no recorded workouts omitted"];
     const showLoad = Array.from(weeks.values()).some(w => w.rated > 0);
     if (showLoad) lines.push("RPE load = active minutes × reported session RPE, summed in arbitrary units (AU).");
     for (const [monday,w] of weeks) {
-      let line = monday+" · "+workoutCount(w.count)+" · active "+totalTime(w.active,w.unknownActive,w.count);
+      let line = monday+", "+workoutCount(w.count)+", active "+totalTime(w.active,w.unknownActive,w.count);
       if (showLoad) {
         const au = w.rated ? Math.round(w.load*10)/10+" AU" : "?";
-        line += " · RPE load "+au+" ("+w.rated+"/"+w.count+" sessions with RPE and active time)";
+        line += ", RPE load "+au+" ("+w.rated+"/"+w.count+" sessions with RPE and active time)";
       }
       lines.push(line);
     }
@@ -247,16 +247,16 @@
   }
 
   function overview(t, count) {
-    const rate = t.knownActive > 0 ? " · "+Math.round(100*t.pairedCoverage/t.knownActive)+
-      "% of active time with known coverage · missing "+elapsed(t.knownActive-t.pairedCoverage)+" across those workouts" : "";
-    const lines = ["Period totals · "+workoutCount(count)+" · active "+totalTime(t.active,t.unknownActive,count),
+    const rate = t.knownActive > 0 ? ", "+Math.round(100*t.pairedCoverage/t.knownActive)+
+      "% of active time with known coverage, missing "+elapsed(t.knownActive-t.pairedCoverage)+" across those workouts" : "";
+    const lines = ["Period totals, "+workoutCount(count)+", active "+totalTime(t.active,t.unknownActive,count),
       "Valid HR "+totalTime(t.covered,t.unknownCoverage,count)+rate,
       "Active time by sport"];
-    for (const [sport,s] of t.sports) lines.push("  "+sport+" ×"+s.count+" · "+totalTime(s.active,s.unknown,s.count));
+    for (const [sport,s] of t.sports) lines.push("  "+sport+" ×"+s.count+", "+totalTime(s.active,s.unknown,s.count));
     for (const [label,groups] of [["Recorded",t.original],["Explicit reclassification (alternative analysis)",t.derived]]) {
       for (const z of groups.values()) {
-        lines.push(label+" "+z.profileText+" · "+workoutCount(z.count)+" · "+distribution(z)+
-          (z.partial ? " · partial profile or bins" : ""));
+        lines.push(label+" "+z.profileText+", "+workoutCount(z.count)+", "+distribution(z)+
+          (z.partial ? ", partial profile or bins" : ""));
       }
     }
     if (t.unattributed) lines.push("Covered time without an attributable recorded distribution "+elapsed(t.unattributed));
@@ -329,11 +329,11 @@
     sections.unshift(overview(totals,rows.length));
     const pages = paginate(sections);
     const scope = from || to ? (from || "earliest")+" through "+(to || "latest") :
-      "All completed workouts"+(firstDate ? " · "+firstDate+" through "+lastDate : "");
-    const dateNote = undatedCount ? " · "+undatedCount+" undated "+(from || to ? "excluded" : "included") : "";
+      "All completed workouts"+(firstDate ? ", "+firstDate+" through "+lastDate : "");
+    const dateNote = undatedCount ? ", "+undatedCount+" undated "+(from || to ? "excluded" : "included") : "";
     result.parts = pages.map((body,i) => [
-      "KARPAASI workout report · Part "+(i+1)+" of "+pages.length,
-      scope+" · "+workoutCount(rows.length)+" · Helsinki time"+dateNote,
+      "KARPAASI workout report, Part "+(i+1)+" of "+pages.length,
+      scope+", "+workoutCount(rows.length)+", Helsinki time"+dateNote,
       "Review my training consistency, intensity balance and effort at comparable workloads. Suggest one next step and flag gaps in the evidence."+
         (pages.length > 1 && i < pages.length-1 ? " Wait for the remaining parts before the full review." : ""),
       "? means unavailable. Optional fields appear when recorded."+

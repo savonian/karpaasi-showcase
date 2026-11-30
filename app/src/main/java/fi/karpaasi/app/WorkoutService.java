@@ -82,7 +82,7 @@ public final class WorkoutService extends Service implements PolarSensor.Listene
         PendingIntent dashboard = PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = new Notification.Builder(this,CHANNEL);
         builder.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(title)
-                .setContentText(isPaused ? "Paused · open workout" : "Recording · open workout")
+                .setContentText(isPaused ? "Workout paused. Tap to open." : "Recording. Tap to open.")
                 .setContentIntent(dashboard).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
                 .setCategory(Notification.CATEGORY_SERVICE).setVisibility(Notification.VISIBILITY_PRIVATE);
         if (id!=null) {

@@ -20,7 +20,7 @@
     const colors=names.length===5 ? [0,1,2,3,4] : [1,3,4];
     return names.map((name,i)=>{
       const ms=valuesToShow[i]||0;
-      const share=Number.isFinite(coverageMs)&&coverageMs>0 ? " · "+Math.round(ms*100/coverageMs)+"%" : "";
+      const share=Number.isFinite(coverageMs)&&coverageMs>0 ? ", "+Math.round(ms*100/coverageMs)+"%" : "";
       return '<span class="hr-intensity" data-band="'+colors[i]+'"><i></i>'+name+' <b>'+time(ms)+share+'</b></span>';
     }).join("");
   }
@@ -87,10 +87,10 @@
     const inspect=box.querySelector(".hr-inspection"),p=f.inspected;
     let label="";
     if(f.cursor!=null) {
-      if(!p)label=time(f.cursor)+" · No measurement";
+      if(!p)label=time(f.cursor)+", No measurement";
       else {
         const utc=p.wall ?? (Number.isFinite(chart.session.startMs) ? chart.session.startMs+p.elapsed : null);
-        label=time(p.elapsed)+" · "+p.bpm+" bpm · "+p.zone+(utc!=null?" · "+localStamp.format(utc)+" Helsinki":"");
+        label=time(p.elapsed)+", "+p.bpm+" bpm, "+p.zone+(utc!=null?", "+localStamp.format(utc)+" Helsinki":"");
       }
     } else if(chart.mode==="range") label="Drag across the graph to select a time range.";
     else if(chart.mode==="pan") label="Drag to pan. Pinch to zoom or double-tap to reset.";
@@ -98,15 +98,15 @@
     if(f.cursor!=null) {
       const t=p?.elapsed??f.cursor;
       const labels=(chart.session.annotations || []).filter(a=>a.startMs<=t && t<=(a.endMs??a.startMs+1000)).map(a=>a.label);
-      if(labels.length)label+=" · "+labels.join(" / ");
+      if(labels.length)label+=", "+labels.join(" / ");
     }
     if(inspect.textContent!==label)inspect.textContent=label;
     const panel=box.querySelector(".hr-range-summary"),stats=f.stats;
     panel.hidden=!stats;
     if(stats) {
       const title=time(f.selection[0])+" – "+time(f.selection[1]);
-      const summary=stats.avgHr==null?"— average":Math.round(stats.avgHr)+" bpm average";
-      const text=summary+" · "+(stats.maxHr??"—")+" bpm max · "+time(stats.coverageMs)+" covered · "+time(stats.missingMs)+" missing";
+      const summary=stats.avgHr==null?"Average unavailable":Math.round(stats.avgHr)+" bpm average";
+      const text=summary+", "+(stats.maxHr==null?"maximum unavailable":stats.maxHr+" bpm max")+", "+time(stats.coverageMs)+" covered, "+time(stats.missingMs)+" missing";
       const mark=chart.allowMark?'<button type="button" class="hr-line-button" data-mark>Mark range</button>':"";
       const html='<div class="hr-selected"><strong>'+title+'</strong>'+mark+'</div><p>'+text+'</p>'+
         (stats.zoneMs.length?'<div class="hr-legend">'+timeInZones(stats.zoneMs,stats.coverageMs)+'</div>':"");

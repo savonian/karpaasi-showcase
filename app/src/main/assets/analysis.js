@@ -50,12 +50,12 @@
     if(c.bikeId)pairs.push(c.bikeId);
     if(c.rpm!=null)pairs.push(c.rpm+" rpm");
     if(c.resistance)pairs.push("Resistance "+c.resistance);
-    return [pairs.join(" · "),s.notes||c.notes,(c.tags||[]).join(" · ")].filter(Boolean).map(v=>'<p>'+esc(v)+'</p>').join("");
+    return [pairs.join(", "),s.notes||c.notes,(c.tags||[]).join(", ")].filter(Boolean).map(v=>'<p>'+esc(v)+'</p>').join("");
   }
   function annotationForm(s,mark,open,close,save) {
     const a=mark||{startMs:0}, category=phases.includes(a.label)?a.label:a.label?"Custom":"Drills";
     open("annotation",a.id?"Edit annotation":"Mark workout",'<form class="stack" id="annotation-form"><label class="field">Phase<select name="category">'+options(phases.map(x=>[x,x]),category)+'</select></label><label class="field" data-custom>Custom label<input name="custom" maxlength="120" value="'+esc(category==="Custom"?a.label:"")+'"></label>'+
-      '<div class="analysis-fields"><label class="field">Start (min:sec)<input name="start" required value="'+clock(a.startMs)+'"></label><label class="field">End (optional)<input name="end" placeholder="min:sec" value="'+(a.endMs==null?"":clock(a.endMs))+'"></label></div><small class="subtext">Elapsed from the start of the workout · '+clock(s.elapsedMs)+'</small><p class="cue" role="status"></p><button class="primary">Save annotation</button></form>');
+      '<div class="analysis-fields"><label class="field">Start (min:sec)<input name="start" required value="'+clock(a.startMs)+'"></label><label class="field">End (optional)<input name="end" placeholder="min:sec" value="'+(a.endMs==null?"":clock(a.endMs))+'"></label></div><small class="subtext">Elapsed from the start of the workout, '+clock(s.elapsedMs)+'</small><p class="cue" role="status"></p><button class="primary">Save annotation</button></form>');
     const form=document.getElementById("annotation-form"),f=form.elements;
     const show=()=>{form.querySelector("[data-custom]").hidden=f.category.value!=="Custom";f.custom.required=f.category.value==="Custom";};
     show();f.category.onchange=show;
@@ -99,18 +99,18 @@
       '<details><summary>Weight & Cooper results</summary><div data-measures></div></details><details data-compare><summary>Compare two workouts</summary><div class="stack" data-comparison></div></details></div>';
     const q=sel=>root.querySelector(sel);
     const rows=(journal.weights||[]).map(v=>[v.date,"Weight",v.kg+" kg"]).concat((journal.cooper||[]).map(v=>[v.date,"Cooper",v.metres+" m"])).sort((a,b)=>b[0].localeCompare(a[0]));
-    q("[data-measures]").innerHTML=rows.length?rows.map(r=>'<p>'+r.map(esc).join(" · ")+'</p>').join(""):'<p class="cue">No dated results yet.</p>';
+    q("[data-measures]").innerHTML=rows.length?rows.map(r=>'<p>'+r.map(esc).join(", ")+'</p>').join(""):'<p class="cue">No dated results yet.</p>';
     function trends(){
       const unit=q("[name=period]").value, group=q("[name=bins]").value, names=group==="five"?five:three;
       const groups=periods(sessions,unit,P);
-      q("[data-trends]").innerHTML=groups.map(row=>'<article class="analysis-period"><strong>'+(unit==="week"?"Week of ":"")+esc(row.key)+' · '+duration(row.total)+'</strong><p>'+Object.entries(row.sports).map(([k,v])=>esc(sportName(k))+" "+duration(v)).join(" · ")+'</p><div class="zone-chips">'+row[group].map((n,i)=>'<span>'+names[i]+' '+duration(n)+'</span>').join("")+'</div>'+(group==="five"&&row.legacy?'<small>'+duration(row.legacy)+' available in combined zones only</small>':'')+'</article>').join("")||'<p class="cue">No recorded time yet.</p>';
+      q("[data-trends]").innerHTML=groups.map(row=>'<article class="analysis-period"><strong>'+(unit==="week"?"Week of ":"")+esc(row.key)+', '+duration(row.total)+'</strong><p>'+Object.entries(row.sports).map(([k,v])=>esc(sportName(k))+" "+duration(v)).join(", ")+'</p><div class="zone-chips">'+row[group].map((n,i)=>'<span>'+names[i]+' '+duration(n)+'</span>').join("")+'</div>'+(group==="five"&&row.legacy?'<small>'+duration(row.legacy)+' available in combined zones only</small>':'')+'</article>').join("")||'<p class="cue">No recorded time yet.</p>';
     }
     q("[name=period]").onchange=q("[name=bins]").onchange=trends;trends();
     const panel=q("[data-comparison]");
     let serial=0;
     function fields(sport){
       const subset=sessions.filter(s=>s.sport===sport);
-      const entries=subset.map(s=>[s.id,P.today(new Date(s.startMs))+' · '+s.title+' · '+duration(s.activeMs)]);
+      const entries=subset.map(s=>[s.id,P.today(new Date(s.startMs))+', '+s.title+', '+duration(s.activeMs)]);
       panel.innerHTML='<label class="field">Sport<select name="sport">'+options(sports.map(v=>[v,sportName(v)]),sport)+'</select></label>'+
         (subset.length<2?'<p class="cue">Record two workouts of this sport to compare them.</p>':'<label class="field">First workout<select name="a">'+options(entries,entries[0][0])+'</select></label><label class="field">Second workout<select name="b">'+options(entries,entries[1][0])+'</select></label>'+
         (sport==="tennis"?'<label class="field">Section<select name="scope"><option value="all">Whole workout</option><option value="match">Marked match-play ranges</option></select></label>':"")+
@@ -129,7 +129,7 @@
         const profile=readProfile(s);
         if(match){
           const spans=mergeRanges(s.annotations||[],s.elapsedMs);
-          if(!spans.length)return '<p>'+esc(s.title)+' · No marked match-play range.</p>';
+          if(!spans.length)return '<p>'+esc(s.title)+', No marked match-play range.</p>';
           coverage=0;let weighted=0;max=null;bins=Array(profile.bounds?.length===2?3:5).fill(0);
           for(const [start,end] of spans){
             const r=await window.HeartChart.rangeStats({...s,zoneDisplayProfile:profile},load,start,end);
@@ -141,9 +141,9 @@
         }
         const zoneTime=intensityTime(zone,bins,profile.bounds,coverage);
         const attribution=s.reclassifiedZones?"Reclassified using selected profile":s.zoneNote||"Recorded zone profile";
-        const limits=(profile.bounds||[]).map(x=>x??"—").join(" / ");
+        const limits=(profile.bounds||[]).map(x=>x??"-").join(" / ");
         const c=s.context||{}, bike=[c.bikeId,c.rpm!=null?c.rpm+" rpm":"",c.resistance?"Resistance "+c.resistance:""].filter(Boolean);
-        return '<article class="analysis-period"><strong>'+esc(s.title)+'</strong><p>Average '+(avg==null?"—":Math.round(avg))+' · Max '+(max??"—")+' bpm</p><p>'+esc(zone)+' '+(zoneTime==null?"unavailable":duration(zoneTime))+' · HR coverage '+duration(coverage)+'</p><small>'+esc(attribution)+(limits?' · '+esc(limits)+' bpm':'')+'</small>'+(bike.length?'<p>'+bike.map(esc).join(" · ")+'</p>':"")+'</article>';
+        return '<article class="analysis-period"><strong>'+esc(s.title)+'</strong><p>Average '+(avg==null?"-":Math.round(avg))+', Max '+(max??"-")+' bpm</p><p>'+esc(zone)+' '+(zoneTime==null?"unavailable":duration(zoneTime))+', HR coverage '+duration(coverage)+'</p><small>'+esc(attribution)+(limits?', '+esc(limits)+' bpm':'')+'</small>'+(bike.length?'<p>'+bike.map(esc).join(", ")+'</p>':"")+'</article>';
       };
       try{const results=await Promise.all([describe(a),describe(b)]);if(token===serial&&root.isConnected)out.innerHTML=results.join("");}
       catch(e){if(token===serial)out.textContent="Could not read measurements for this comparison.";}

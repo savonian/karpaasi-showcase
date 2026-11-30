@@ -35,29 +35,29 @@ test("all completed workouts, coverage, original profiles and explicit alternati
   assert.equal(data.sessionCount,3);
   assert.equal(data.firstDate,"2026-11-27");
   assert.equal(data.lastDate,"2026-11-29");
-  assert.match(report,/Period totals · 3 workouts · active 2h 30m/);
-  assert.match(report,/Valid HR 1h 50m · 73% .* missing 40m/);
-  assert.match(report,/Cycling ×1 · 1h/);
-  assert.match(report,/Recorded 5-zone · upper-zone starts 120\/140\/155\/170 bpm · estimated · 1 workout · PK1 5m · PK2 30m/);
-  assert.match(report,/Recorded 3-zone · upper-zone starts 140\/170 bpm · source unrecorded · 1 workout · PK 20m · VK 35m · MK 5m/);
-  assert.match(report,/Explicit reclassification \(alternative analysis\) 5-zone .*test-based · 1 workout · PK1 5m · PK2 15m/);
-  assert.match(report,/Workout 1 · 2026-11-27 11:00 · Cycling · Base ride · H10 live/);
-  assert.match(report,/Active 1h · elapsed 1h 3m/);
-  assert.match(report,/HR avg 133 \/ max 170 bpm · valid HR 50m · missing 10m/);
-  assert.match(report,/Workout 2 · .*H10 memory/);
-  assert.match(report,/Manual entry · no sensor HR/);
+  assert.match(report,/Period totals, 3 workouts, active 2h 30m/);
+  assert.match(report,/Valid HR 1h 50m, 73% .* missing 40m/);
+  assert.match(report,/Cycling ×1, 1h/);
+  assert.match(report,/Recorded 5-zone, upper-zone starts 120\/140\/155\/170 bpm, estimated, 1 workout, PK1 5m, PK2 30m/);
+  assert.match(report,/Recorded 3-zone, upper-zone starts 140\/170 bpm, source unrecorded, 1 workout, PK 20m, VK 35m, MK 5m/);
+  assert.match(report,/Explicit reclassification \(alternative analysis\) 5-zone, .*test-based, 1 workout, PK1 5m, PK2 15m/);
+  assert.match(report,/Workout 1, 2026-11-27 11:00, Cycling, Base ride, H10 live/);
+  assert.match(report,/Active 1h, elapsed 1h 3m/);
+  assert.match(report,/HR avg 133 \/ max 170 bpm, valid HR 50m, missing 10m/);
+  assert.match(report,/Workout 2, .*H10 memory/);
+  assert.match(report,/Manual entry without sensor HR/);
   assert.doesNotMatch(report,/unfinished|calendar only|NaN|undefined|\bnull\b/);
 });
 
 test("coach receives comparable bike workload, targets, tennis intervals, meaningful zeros and notes", () => {
   const report = build([ride,court]).parts[0];
   for (const fragment of [
-    "RPE 4/10 · breathing difficulty 3/10 · leg fatigue 6/10", "RPE 0/10",
-    "Bike workload · Gym 2 · 83 rpm · resistance Level 7", "Tags · commute, steady", "Notes · Windy.",
-    "Energy estimate ~310 kcal · HR · covers 42m", "Planned target · PK2 · 120–139 bpm",
-    "Target switch at 20m elapsed · custom 130–145 bpm", "Target switch at 40m elapsed · return to plan",
+    "RPE 4/10, breathing difficulty 3/10, leg fatigue 6/10", "RPE 0/10",
+    "Bike workload, Gym 2, 83 rpm, resistance Level 7", "Tags, commute, steady", "Notes, Windy.",
+    "Energy estimate ~310 kcal, HR, covers 42m", "Planned target, PK2, 120–139 bpm",
+    "Target switch at 20m elapsed, custom 130–145 bpm", "Target switch at 40m elapsed, return to plan",
     "Time in effective HR targets 39m", "Marked match play 45m elapsed",
-    "Mark 20m–40m elapsed · Points / match play", "Mark 35m elapsed · New balls"
+    "Mark 20m–40m elapsed, Points / match play", "Mark 35m elapsed, New balls"
   ]) assert.ok(report.includes(fragment),fragment);
   assert.ok(!report.includes("50m elapsed (overlapping"));
   assert.match(report,/Review my training consistency/);
@@ -72,17 +72,17 @@ test("missing and partially known bounds or corrupt bins cannot produce a fictit
     recoveryZoneProfile:{bounds:[140,165]},reclassifiedZones:null};
   const invalidSum = {...ride,coverageMs:min};
   const report = build([lost,partial,corrupt,recovered,invalidSum]).parts[0];
-  assert.match(report,/PK1 \? · PK2 \? · VK1 4m · VK2 3m · MK 0s · unclassified or unattributed 3m/);
-  assert.match(report,/Recorded 3-zone · upper-zone starts 140\/165 bpm · source unrecorded · recovery snapshot/);
+  assert.match(report,/PK1 \?, PK2 \?, VK1 4m, VK2 3m, MK 0s, unclassified or unattributed 3m/);
+  assert.match(report,/Recorded 3-zone, upper-zone starts 140\/165 bpm, source unrecorded, recovery snapshot/);
   assert.equal(report.match(/Recorded zone distribution unavailable/g).length,3);
   assert.match(report,/Covered time without an attributable recorded distribution 1h 1m/);
   const unavailable = build([{sport:"cycling",coverageMs:null}]).parts[0];
   assert.match(unavailable,/active unknown/);
   assert.match(unavailable,/Valid HR unknown/);
-  assert.match(unavailable,/HR avg \? \/ max \? bpm · valid HR unknown/);
+  assert.match(unavailable,/HR avg \? \/ max \? bpm, valid HR unknown/);
   assert.doesNotMatch(unavailable,/active 0s|Valid HR 0s/);
   const isolated = build([{...ride,avgHr:null,maxHr:149,coverageMs:0}]).parts[0];
-  assert.match(isolated,/HR avg \? \/ max 149 bpm · valid HR 0s/);
+  assert.match(isolated,/HR avg \? \/ max 149 bpm, valid HR 0s/);
   assert.doesNotMatch(isolated,/Recorded 5-zone/);
 });
 
@@ -97,10 +97,10 @@ test("inclusive range uses Helsinki calendar dates even at daylight-saving chang
   assert.equal(filtered.firstDate,filtered.lastDate);
   assert.equal(filtered.undatedCount,1);
   assert.match(filtered.parts[0],/1 undated excluded/);
-  assert.match(filtered.parts[0],/2026-10-25 00:00 .* first/);
-  assert.match(filtered.parts[0],/2026-10-25 23:59 .* late/);
+  assert.match(filtered.parts[0],/2026-10-25 00:00, Mobility, first/);
+  assert.match(filtered.parts[0],/2026-10-25 23:59, Mobility, late/);
   assert.equal(build(logs).sessionCount,5);
-  assert.match(build(logs).parts[0],/date unknown .*undated session/);
+  assert.match(build(logs).parts[0],/date unknown, Sport unknown, undated session/);
   assert.equal(build(logs,{from:"2026-10-26"}).sessionCount,1);
   assert.equal(build(logs,{to:"2026-10-24"}).sessionCount,1);
   assert.deepEqual(build(logs,{from:"2027-01-01"}).parts,[]);
@@ -119,9 +119,9 @@ test("a Helsinki Monday week spans New Year and weekly RPE load uses only rated 
   const report = build(logs).parts.join("\n");
   assert.match(report,/weeks with no recorded workouts omitted/);
   assert.match(report,/RPE load = active minutes × reported session RPE/);
-  assert.match(report,/2026-12-28 · 2 workouts · active 1h 10m · RPE load 120 AU \(1\/2 sessions/);
-  assert.match(report,/2027-01-04 · 2 workouts · active 10m known \(1 unknown\) · RPE load 0 AU \(1\/2 sessions/);
-  assert.match(report,/2037-06-08 · 1 workout · active 15m · RPE load \? \(0\/1 sessions/);
+  assert.match(report,/2026-12-28, 2 workouts, active 1h 10m, RPE load 120 AU \(1\/2 sessions/);
+  assert.match(report,/2027-01-04, 2 workouts, active 10m known \(1 unknown\), RPE load 0 AU \(1\/2 sessions/);
+  assert.match(report,/2037-06-08, 1 workout, active 15m, RPE load \? \(0\/1 sessions/);
   assert.doesNotMatch(report,/2027-01-11|2028-|2029-/);
   assert.doesNotMatch(build(logs,{to:"2027-01-03"}).parts[0],/Weekly training/);
   const unrated = build(logs.map(s => ({...s,rpe:null,context:{}}))).parts[0];
@@ -149,7 +149,7 @@ test("large histories preserve every session exactly once, paginate deterministi
   assert.ok(report.parts.length > 15);
   assert.deepEqual(build([...history].reverse()),report);
   for (const [i,part] of report.parts.entries()) {
-    assert.ok(part.startsWith("KARPAASI workout report · Part "+(i+1)+" of "+report.parts.length+"\n"));
+    assert.ok(part.startsWith("KARPAASI workout report, Part "+(i+1)+" of "+report.parts.length+"\n"));
     assert.ok(part.length < 14000);
     assert.equal(part.includes("\uFFFD"),false);
     assert.equal(part.isWellFormed?.() ?? true,true);
@@ -159,5 +159,5 @@ test("large histories preserve every session exactly once, paginate deterministi
   assert.deepEqual(titles,history.map((_,i) => i));
   assert.equal(joined.split(emoji).length-1,3400);
   assert.equal(joined.split("ENDNOTE").length-1,1);
-  assert.match(joined,/Workout 201 · 2026-11-27 14:20 · Cycling \(continued\)/);
+  assert.match(joined,/Workout 201, 2026-11-27 14:20, Cycling \(continued\)/);
 });

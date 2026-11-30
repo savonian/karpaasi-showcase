@@ -62,7 +62,7 @@
     mate:["Tennis with a mate","tennis",60,effort("Variable intensity"),"15675"],
     coaching:["Tennis coaching","tennis",60,effort("Easy practice"),"15695"],
     points:["Points & match practice","tennis",60,effort("Harder points and match play"),"15675"],
-    match:["Tennis competition","tennis",90,effort("Competition · variable intensity"),"15676"],
+    match:["Tennis competition","tennis",90,effort("Competition, variable intensity"),"15676"],
     push:["Push","strength",50,effort("Strength-focused"),"02054"],
     pull:["Pull","strength",50,effort("Strength-focused"),"02054"],
     legs:["Legs","strength",50,effort("Strength-focused"),"02054"],
@@ -392,7 +392,7 @@
   function targetLabel(item) {
     const t = resolve(item.target,state.zones[item.sport]);
     const label = t.type === "zone" ? (t.from === t.to || !t.to ? t.from : t.from+"–"+t.to) : "";
-    return [label,t.cue,["zone","custom"].includes(t.type) ? range(t) : ""].filter(Boolean).join(" · ") || "No HR target";
+    return [label,t.cue,["zone","custom"].includes(t.type) ? range(t) : ""].filter(Boolean).join(", ") || "No HR target";
   }
   const activity = {
     cycling:[["01200",6.8,"Stationary cycling, general"],["01210",3.5,"Stationary cycling, 25–30 W"],["01214",4,"Stationary cycling, 50 W"],["01216",5,"Stationary cycling, 60 W"],["01218",5.8,"Stationary cycling, 70–80 W"],["01220",6,"Stationary cycling, 90–100 W"],["01224",6.8,"Stationary cycling, 101–125 W"],["01228",8,"Stationary cycling, 126–150 W"]],
@@ -516,15 +516,15 @@
   }
   function row(item) {
     const resolution=plannedStart(item)?.status;
-    const when=(item.time || placements[item.placement])+(resolution==="clock-gap"?" · edit for clock change":resolution==="first-of-two"?" · first occurrence of this time":resolution==="second-of-two"?" · second occurrence of this time":"");
-    return '<button type="button" class="kp-session" data-id="'+esc(item.id)+'"><span class="kp-sport-mark kp-'+esc(item.sport)+'">'+icon(item.sport)+'</span><span class="kp-session-copy"><span class="kp-meta">'+esc(sports[item.sport])+' · '+esc(when)+'</span><strong>'+esc(item.title)+'</strong><span class="kp-target">'+esc(targetLabel(item))+'</span><span class="kp-status kp-s-'+esc(item.status)+'">'+esc(statuses[item.status])+'</span></span><span class="kp-session-end">'+esc(item.minutes)+' min'+icon("right")+'</span></button>';
+    const when=(item.time || placements[item.placement])+(resolution==="clock-gap"?", edit for clock change":resolution==="first-of-two"?", first occurrence of this time":resolution==="second-of-two"?", second occurrence of this time":"");
+    return '<button type="button" class="kp-session" data-id="'+esc(item.id)+'"><span class="kp-sport-mark kp-'+esc(item.sport)+'">'+icon(item.sport)+'</span><span class="kp-session-copy"><span class="kp-meta">'+esc(sports[item.sport])+', '+esc(when)+'</span><strong>'+esc(item.title)+'</strong><span class="kp-target">'+esc(targetLabel(item))+'</span><span class="kp-status kp-s-'+esc(item.status)+'">'+esc(statuses[item.status])+'</span></span><span class="kp-session-end">'+esc(item.minutes)+' min'+icon("right")+'</span></button>';
   }
   function renderWeek(container) {
     weekView = container;
     const days = week(selectedWeek), items = days.flat(), now = today();
     const committed = items.filter(i => ["planned","completed"].includes(i.status));
     const rangeLabel = dateLabel(selectedWeek,{day:"numeric",month:"short"})+" – "+dateLabel(addDays(selectedWeek,6),{day:"numeric",month:"short",year:"numeric"});
-    container.innerHTML = '<section class="kp-week"><div class="kp-week-title"><div><h1>Training week</h1><p>'+esc(duration(committed.reduce((s,i)=>s+i.minutes,0)))+' committed · '+committed.length+' sessions</p></div>'+iconButton("Add a workout","add","plus")+'</div>'+
+    container.innerHTML = '<section class="kp-week"><div class="kp-week-title"><div><h1>Training week</h1><p>'+esc(duration(committed.reduce((s,i)=>s+i.minutes,0)))+' committed, '+committed.length+' sessions</p></div>'+iconButton("Add a workout","add","plus")+'</div>'+
       '<div class="kp-pager">'+iconButton("Previous week","prev","left")+'<button type="button" data-act="date">'+esc(rangeLabel)+'</button>'+iconButton("Next week","next","right")+'</div>'+
       '<div class="kp-days">'+days.map((items,i) => {
         const date = addDays(selectedWeek,i), isToday = date === now;
@@ -558,7 +558,7 @@
       button("Tennis Wednesday","wed",mate.date===addDays(anchor,2)?"kp-selected":"")+button("Tennis Friday","fri",mate.date===addDays(anchor,4)?"kp-selected":"")+'</section>';
     if (weekend && weekend.status!=="completed") html+='<section class="kp-choice"><h3>Weekend session</h3><p>Choose a replacement for '+esc(weekend.title)+'.</p>'+
       button("Competition","match")+button("Practice","easy")+button("Optional easy ride","long")+'</section>';
-    if (mon && mon.status!=="completed") html += '<section class="kp-choice"><h3>Monday morning</h3><p>Current session · '+esc(mon.title)+'</p>'+
+    if (mon && mon.status!=="completed") html += '<section class="kp-choice"><h3>Monday morning</h3><p>Current session, '+esc(mon.title)+'</p>'+
       (mon.sport==="tennis" ? button("Replace tennis with optional cycling","monbike") : button("Restore tentative tennis","montennis"))+'</section>';
     const d = modal("Weekly choices",html || '<p class="kp-copy">These sessions have been removed or completed. Add a workout from the agenda.</p>');
     onAction(d,action => {
@@ -573,14 +573,14 @@
   }
   function picker(onPick,title) {
     const choices = allTemplates();
-    const d = modal(title,choices.map((t,i)=>'<button type="button" class="kp-template" data-act="'+i+'"><span class="kp-sport-mark kp-'+t.sport+'">'+icon(t.sport)+'</span><span><strong>'+esc(t.title)+'</strong><small>'+esc(sports[t.sport])+' · '+t.minutes+' min</small></span>'+icon("right")+'</button>').join(""));
+    const d = modal(title,choices.map((t,i)=>'<button type="button" class="kp-template" data-act="'+i+'"><span class="kp-sport-mark kp-'+t.sport+'">'+icon(t.sport)+'</span><span><strong>'+esc(t.title)+'</strong><small>'+esc(sports[t.sport])+', '+t.minutes+' min</small></span>'+icon("right")+'</button>').join(""));
     onAction(d,act=>{d.close();onPick(copy(choices[Number(act)]));});
   }
   function pickForCalendar(date) { picker(item=>editWorkout({...item,date}),"Add a workout"); }
   function openWorkoutPicker(onPick) { picker(item=>onPick({...item,date:today()}),"Choose a workout"); }
   function targetEditor(target,inherit=false) {
     const types = {...(inherit?{inherit:"Use workout target"}:{}),zone:"Zone or zone range",custom:"Custom bpm range",effort:"Effort description",none:"No target"};
-    const choices=Object.fromEntries(zones.map((z,i)=>[z,z+" · "+zoneDescriptions[i]]));
+    const choices=Object.fromEntries(zones.map((z,i)=>[z,z+", "+zoneDescriptions[i]]));
     return '<div class="kp-target-editor">'+select("Target","type",types,target.type)+
       '<div data-for="zone" class="kp-grid">'+select("From zone","from",choices,target.from || "PK1")+
       select("To zone","to",choices,target.to || target.from || "PK1")+'</div>'+
@@ -666,7 +666,7 @@
     }
     function setSportFields(newSport,code) {
       const list=activity[newSport];
-      const activities=Object.fromEntries(list.map(([key,met,name])=>[key,name+" · "+met+" MET"]));
+      const activities=Object.fromEntries(list.map(([key,met,name])=>[key,name+", "+met+" MET"]));
       d.querySelector(".kp-activities").innerHTML=select("Activity estimate description","activityCode",activities,code || list[0][0]);
       d.querySelector(".kp-steady").hidden=!["cycling","running"].includes(newSport);
     }
@@ -689,9 +689,9 @@
     const shortTarget=t=>t?.type==="inherit"?"Workout target":targetLabel({target:t,sport:sport.value});
     function drawPhases(sync=false) {
       const total=totalMinutes(phases);
-      d.querySelector("[data-phase-total]").textContent=phases.length ? phases.length+" blocks · "+total+" min" : "None";
+      d.querySelector("[data-phase-total]").textContent=phases.length ? phases.length+" blocks, "+total+" min" : "None";
       d.querySelector("[data-phases]").innerHTML=phases.map((p,i)=>'<section class="kp-phase"><strong>'+esc(p.name)+'</strong><p>'+
-        (p.repeat>1?p.repeat+' × ':'')+p.minutes+' min'+(p.recovery?' + '+p.recovery.minutes+' min recovery':'')+' · '+esc(shortTarget(p.target))+
+        (p.repeat>1?p.repeat+' × ':'')+p.minutes+' min'+(p.recovery?' + '+p.recovery.minutes+' min recovery':'')+', '+esc(shortTarget(p.target))+
         '</p><div>'+button("Edit","pedit"+i)+(i?button("Move up","pup"+i):"")+button("Remove","pdel"+i)+'</div></section>').join("");
       if(sync) {d.dataset.dirty="yes";if(phases.length) v.minutes.value=String(total);}
     }
@@ -810,14 +810,14 @@
     function preview() {
       const edges=bounds();
       d.querySelector(".kp-error").hidden=true;
-      d.querySelector(".kp-profile-source").textContent=sources[profileSource(edges,boundarySources())]+" · Editable";
+      d.querySelector(".kp-profile-source").textContent=sources[profileSource(edges,boundarySources())]+", Editable";
       d.querySelector(".kp-zone-ranges").innerHTML=zones.map((label,i)=>{
         const low=edges[i-1],high=edges[i];
-        let range="—";
+        let range="Unset";
         if (i===0 && high!=null) range="< "+high;
         else if (i===4 && low!=null) range="≥ "+low;
         else if (low!=null && high!=null && high>low) range=low+"–"+(high-1);
-        return '<div class="kp-zone-range"><i class="kp-zone-'+label+'"></i><span><strong>'+label+'</strong> · '+zoneDescriptions[i]+'</span><b>'+esc(range)+' bpm</b></div>';
+        return '<div class="kp-zone-range"><i class="kp-zone-'+label+'"></i><span><strong>'+label+'</strong>, '+zoneDescriptions[i]+'</span><b>'+esc(range)+' bpm</b></div>';
       }).join("");
       applyTest.disabled=!fields.aerobic.value && !fields.anaerobic.value;
     }
@@ -871,7 +871,7 @@
   function openSettings() {
     const p=state.profile;
     const d=modal("Profile & settings",
-      settingsRow("Training profile","profile",p.name+" · "+(p.heightCm?p.heightCm+" cm":"Height unset")+" · "+(p.weightKg?p.weightKg+" kg":"Weight unset"))+
+      settingsRow("Training profile","profile",p.name+", "+(p.heightCm?p.heightCm+" cm":"Height unset")+", "+(p.weightKg?p.weightKg+" kg":"Weight unset"))+
       settingsRow("Heart-rate zones","zones","PK1, PK2, VK1, VK2 and MK by sport")+
       settingsRow("Recording preferences","recording","Energy estimates, screen and zone alerts")+
       settingsRow("Weight log","weights","Dated measurements")+
@@ -884,7 +884,7 @@
       if(act==="weights" || act==="cooper") return datedList(act==="weights"?"weight":"cooper");
       if(act==="recording") return openPreferences();
       const z=modal("Heart-rate zones",Object.keys(sports).map(k=>settingsRow(sports[k],k,
-        sources[state.zones[k].source]+" · "+state.zones[k].bounds.map(v=>v??"—").join(" / ")+" bpm")).join(""));
+        sources[state.zones[k].source]+", "+state.zones[k].bounds.map(v=>v??"-").join(" / ")+" bpm")).join(""));
       onAction(z,sport=>{z.close();openZoneEditor(sport);});
     });
   }

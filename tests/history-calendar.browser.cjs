@@ -38,13 +38,13 @@ test("phone History calendar opens saved sessions, jumps years and preserves the
   await p.goto("https://app.karpaasi.local/index.html");
   await p.locator(".bottomnav").getByRole("button",{name:"History"}).click();
   await p.getByRole("button",{name:"Calendar",exact:true}).click();
-  assert.match(await p.locator(".hc-summary").innerText(),/3 completed workouts · 1 h 30 min active/);
+  assert.match(await p.locator(".hc-summary").innerText(),/3 completed workouts, 1 h 30 min active/);
   assert.equal(await p.locator(".hc-day[aria-pressed=true]").getAttribute("data-hc-date"),"2025-11-15");
   const both=p.getByRole("button",{name:/Saturday,? 1 November 2025, 2 completed workouts/});
   assert.equal(await both.locator(".hc-marks svg").count(),2);await both.click();
   const details=p.locator(".hc-agenda");
-  assert.match(await details.innerText(),/00:30 · Indoor cycling · Unplanned/);
-  assert.match(await details.innerText(),/09:15 · Tennis · From plan/);
+  assert.match(await details.innerText(),/00:30, Indoor cycling, Unplanned/);
+  assert.match(await details.innerText(),/09:15, Tennis, From plan/);
   await details.getByRole("button",{name:/Court practice/}).click();
   await p.getByRole("heading",{name:"Court practice",exact:true}).waitFor();
   assert.equal(await p.evaluate(()=>window.handleBack()),true);

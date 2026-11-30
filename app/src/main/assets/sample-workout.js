@@ -4,7 +4,7 @@
   const bounds = [120, 138, 152, 166];
   const durationMs = 30 * 60000;
   const session = {
-    id: "synthetic-cycling-intervals", title: "Cycling intervals · Synthetic sample", elapsedMs: durationMs,
+    id: "synthetic-cycling-intervals", title: "Cycling intervals (synthetic sample)", elapsedMs: durationMs,
     config: {zoneProfile: {bounds}},
     annotations: [6, 12, 18].map((minute, i) => ({
       startMs: minute * 60000, endMs: (minute + 4) * 60000, label: "Effort " + (i + 1)
@@ -45,7 +45,7 @@
       '<section class="panel sample-metrics stats" aria-label="Sample workout summary">'+
       metric(time(durationMs), "Duration")+metric(Math.round(stats.avgHr), "Average bpm")+metric(stats.maxHr, "Peak bpm")+'</section>'+
       '<section class="panel sample-chart">'+HeartChart.markup()+
-      '<p class="sample-coverage">'+ic("sensor")+'Generated HR · '+time(stats.coverageMs)+' covered · '+time(stats.missingMs)+' gap</p></section>'+
+      '<p class="sample-coverage">'+ic("sensor")+'Generated HR, '+time(stats.coverageMs)+' covered, '+time(stats.missingMs)+' gap</p></section>'+
       '<section class="panel"><h2>Time in zones</h2><div class="sample-zones">'+zones.map((z, i) =>
         '<div class="sample-zone"><span>'+z.name+'</span><progress aria-label="'+z.name+' share of covered time" max="'+
         stats.coverageMs+'" value="'+stats.zoneMs[i]+'" style="--band:var(--hr-color-'+i+')"></progress><b>'+

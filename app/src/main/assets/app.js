@@ -77,7 +77,7 @@
   }
   function target(t={}) {
     const zone=t.type==="zone" ? (t.from===t.to||!t.to ? t.from : t.from+"–"+t.to) : "";
-    return [zone,range(t)|| (zone?"bpm not configured":""),t.cue].filter(Boolean).join(" · ") || "No target";
+    return [zone,range(t)|| (zone?"bpm not configured":""),t.cue].filter(Boolean).join(", ") || "No target";
   }
   const connected = () => !!sensor.deviceId && ["receiving","stale","connected"].includes(sensor.state);
   function signalLabel() {
@@ -108,14 +108,14 @@
   function navigate(key) {if(sheet.open)closeSheet();window.HeartChart.dispose?.();tab=key;detailId=null;if(key==="today"){date=P.today();selectedId=null;}render();window.scrollTo(0,0);}
   function lineItem(item, key="select") {
     const when = item.time || cap(item.placement);
-    return '<button class="line-item"'+action(key,item.id)+'><span class="sport-icon '+esc(item.sport)+'">'+ic(item.sport)+'</span><span><strong>'+esc(item.title)+'</strong><small>'+esc([when,item.minutes+" min",item.status!=="planned"?cap(item.status):""].filter(Boolean).join(" · "))+'</small></span>'+ic("arrow")+'</button>';
+    return '<button class="line-item"'+action(key,item.id)+'><span class="sport-icon '+esc(item.sport)+'">'+ic(item.sport)+'</span><span><strong>'+esc(item.title)+'</strong><small>'+esc([when,item.minutes+" min",item.status!=="planned"?cap(item.status):""].filter(Boolean).join(", "))+'</small></span>'+ic("arrow")+'</button>';
   }
   function weekCard() {
     const days=P.week(date), anchor=monday(date);
     const cells=days.map((list,i)=>{const d=plusDays(anchor,i);
       return '<button class="day-cell '+(d===date?"current":"")+'" aria-label="'+dateDay(d,{weekday:"long",day:"numeric",month:"long"})+'"'+action("date",d)+'><small>'+dateDay(d,{weekday:"short"})+'</small><b>'+Number(d.slice(8))+'</b><i '+(list.some(x=>x.status!=="skipped")?"":'style="visibility:hidden"')+'></i></button>';}).join("");
     const committed=days.flat().filter(x=>["completed","planned"].includes(x.status));
-    return '<section class="weekbox"><div class="section-heading"><h2>This week</h2>'+button("nav","View week"+ic("arrow"),"text-action","week")+'</div><div class="daystrip">'+cells+'</div><p class="week-total">'+esc(duration(committed.reduce((n,x)=>n+x.minutes,0)))+' committed · '+committed.length+' sessions</p></section>';
+    return '<section class="weekbox"><div class="section-heading"><h2>This week</h2>'+button("nav","View week"+ic("arrow"),"text-action","week")+'</div><div class="daystrip">'+cells+'</div><p class="week-total">'+esc(duration(committed.reduce((n,x)=>n+x.minutes,0)))+' committed, '+committed.length+' sessions</p></section>';
   }
   function todayView() {
     const list=P.day(date);
@@ -124,7 +124,7 @@
     let hero='<div class="hero-info">';
     if(chosen) {
       const t=P.config(chosen).target, shortTarget=t.type==="zone" ? [t.from,t.to!==t.from?t.to:""].filter(Boolean).join("–") : range(t);
-      hero+='<div class="between"><span class="hero-sport">'+ic(chosen.sport)+esc(sports[chosen.sport])+'</span><span class="badge">'+esc(cap(chosen.status))+'</span></div><h2>'+esc(chosen.title)+'</h2><div class="hero-facts"><span>'+ic("clock")+esc(chosen.minutes)+' min</span>'+(shortTarget?'<span>'+ic("target")+esc(shortTarget)+'</span>':"")+'<span>'+esc(chosen.time||cap(chosen.placement))+'</span></div><p class="cue">'+esc([t.cue, t.type==="zone" ? (range(t)||"bpm not configured") : ""].filter(Boolean).join(" · "))+'</p>';
+      hero+='<div class="between"><span class="hero-sport">'+ic(chosen.sport)+esc(sports[chosen.sport])+'</span><span class="badge">'+esc(cap(chosen.status))+'</span></div><h2>'+esc(chosen.title)+'</h2><div class="hero-facts"><span>'+ic("clock")+esc(chosen.minutes)+' min</span>'+(shortTarget?'<span>'+ic("target")+esc(shortTarget)+'</span>':"")+'<span>'+esc(chosen.time||cap(chosen.placement))+'</span></div><p class="cue">'+esc([t.cue, t.type==="zone" ? (range(t)||"bpm not configured") : ""].filter(Boolean).join(", "))+'</p>';
       if(["completed","skipped"].includes(chosen.status))hero+=button("nav",chosen.status==="completed"?"View history":"Edit in Week","secondary",""+(chosen.status==="completed"?"history":"week"));
       else hero+=button("prepare",ic("play")+"Start workout","primary");
     } else hero+='<h2>Rest day</h2><p class="cue">Your calendar is clear.</p>';
@@ -142,8 +142,8 @@
       return status+'<p>Manual workouts and the sample are available without a sensor.</p>'+button("nav","Explore sample workout","secondary","sample")+'</div>';
     const canConnect=!["bluetooth_off","permission_needed"].includes(sensor.state);
     return status+
-      (connected()?'<div class="panel"><strong>Polar H10 · '+esc(sensor.deviceId)+'</strong><p>'+esc(sensor.bpm==null?"—":sensor.bpm)+' bpm'+(sensor.battery!=null?" · "+esc(sensor.battery)+"% battery":"")+'</p><small>Skin contact · '+(sensor.contact==null?"Not reported by sensor":sensor.contact?"Detected":"Off skin")+'</small></div>'+button("disconnect","Disconnect H10"):"")+
-      (!connected() && canConnect?devices.map(d=>button("connect",esc(d.name)+" · "+esc(d.id),"secondary",d.id)).join(""):"")+
+      (connected()?'<div class="panel"><strong>Polar H10, '+esc(sensor.deviceId)+'</strong><p>'+esc(sensor.bpm==null?"-":sensor.bpm)+' bpm'+(sensor.battery!=null?", "+esc(sensor.battery)+"% battery":"")+'</p><small>Skin contact, '+(sensor.contact==null?"Not reported by sensor":sensor.contact?"Detected":"Off skin")+'</small></div>'+button("disconnect","Disconnect H10"):"")+
+      (!connected() && canConnect?devices.map(d=>button("connect",esc(d.name)+", "+esc(d.id),"secondary",d.id)).join(""):"")+
       (!connected() ? (sensor.state==="bluetooth_off"?button("bluetooth","Enable Bluetooth","primary"):sensor.searching||sensor.state==="searching"?button("stopScan","Stop search","secondary"):button("scan","Find Polar H10","primary")):"")+
       (sensor.state==="permission_needed"?button("androidSettings","Android app settings","quiet"):"")+
       (connected() && preparingSensor ? button("returnPrepare","Continue to workout","primary") : "")+
@@ -154,11 +154,11 @@
     chosen=item;
     selectedMode=mode==="h10-memory"?mode:"live";
     const onboard=selectedMode==="h10-memory", phases=P.config(item).phases||[];
-    openSheet("prepare",item.title,'<div class="stack"><p class="subtext">'+esc(sports[item.sport])+' · '+item.minutes+' min</p><p>'+esc(P.targetLabel(item))+'</p><label class="record-mode">Recording mode<select id="mode"><option value="live">Live</option><option value="h10-memory">H10 memory</option></select></label>'+
+    openSheet("prepare",item.title,'<div class="stack"><p class="subtext">'+esc(sports[item.sport])+', '+item.minutes+' min</p><p>'+esc(P.targetLabel(item))+'</p><label class="record-mode">Recording mode<select id="mode"><option value="live">Live</option><option value="h10-memory">H10 memory</option></select></label>'+
       (onboard?'<p class="subtext">Record HR on the strap. Your graph appears after sync. ECG and live zone alerts are available in Live mode.</p>':"")+
       (connected()?(onboard?button("beginMemory",ic("play")+"Start on H10","primary"):'<label class="check"><input type="checkbox" id="raw-check"> Save raw ECG for this workout</label>'+button("begin",ic("play")+"Start with H10","primary")):button("sensor","Connect Polar H10","primary"))+
       (!onboard?button("manual","Start without sensor","secondary"):"")+
-      (phases.length?'<details><summary>Workout phases</summary>'+phases.map(p=>'<p>'+esc(p.name)+' · '+esc(p.minutes)+' min</p>').join("")+'</details>':"")+
+      (phases.length?'<details><summary>Workout phases</summary>'+phases.map(p=>'<p>'+esc(p.name)+', '+esc(p.minutes)+' min</p>').join("")+'</details>':"")+
       button("customize","Adjust this workout","quiet")+'</div>');
     const select=document.querySelector("#mode");select.value=selectedMode;select.onchange=()=>prepare(item,select.value);
   }
@@ -186,7 +186,7 @@
       if(!p)actions+=button("memoryBack","Back to Today","quiet");
     }
     const confirmed=p?.startConfirmedMs, finish=p?.finishRequestedMs;
-    main.innerHTML='<section class="workout-wrap stack"><div class="masthead"><div><p class="kicker">H10 memory · Heart rate</p><h1>'+esc(title)+'</h1></div></div><div class="panel memory-panel"><div class="between"><h2>'+esc(busy?"Working…":stateLabel[state]||(foreign?.ongoing?"Sensor already recording":"Sensor memory"))+'</h2><span class="status-tag">'+(connected()?'Connected':'Disconnected')+'</span></div>'+
+    main.innerHTML='<section class="workout-wrap stack"><div class="masthead"><div><p class="kicker">H10 memory, Heart rate</p><h1>'+esc(title)+'</h1></div></div><div class="panel memory-panel"><div class="between"><h2>'+esc(busy?"Working…":stateLabel[state]||(foreign?.ongoing?"Sensor already recording":"Sensor memory"))+'</h2><span class="status-tag">'+(connected()?'Connected':'Disconnected')+'</span></div>'+
       (confirmed?'<div><div class="small-label">'+(finish?'Time to finish request':'Time since confirmed start')+'</div><div class="big-time" id="memory-clock">'+time((finish||Date.now())-confirmed)+'</div></div>':"")+
       '<p>'+esc(memory.error||memory.message||"Check the status of the selected H10.")+'</p>'+
       (state==="recording"?'<p class="subtext">'+(connected()?'':'Last confirmed on the strap. ')+'The graph appears after sync. To stop without your phone, detach the transmitter. Wear it again when you are ready to sync.</p>':"")+
@@ -248,11 +248,11 @@
   }
   function activeView() {
     const w=workout;
-    main.innerHTML='<section class="workout-wrap stack"><div class="masthead"><div><p class="kicker">'+esc(sports[w.sport]||w.sport)+' · '+(w.manual?"Manual workout":"Polar H10")+'</p><h1>'+esc(w.title)+'</h1></div>'+(w.manual?"":'<span id="sensor-pill">'+pill()+'</span>')+'</div>'+
-      '<div class="workout-hero"><div class="between"><span class="small-label">Heart rate</span><span class="status-tag" id="active-status"></span></div><div class="between"><div class="hr"><span id="active-hr">—</span><small>bpm</small></div><div><span class="small-label">Elapsed</span><div class="big-time" id="elapsed-clock"></div></div></div><p id="active-target"></p></div>'+
+    main.innerHTML='<section class="workout-wrap stack"><div class="masthead"><div><p class="kicker">'+esc(sports[w.sport]||w.sport)+', '+(w.manual?"Manual workout":"Polar H10")+'</p><h1>'+esc(w.title)+'</h1></div>'+(w.manual?"":'<span id="sensor-pill">'+pill()+'</span>')+'</div>'+
+      '<div class="workout-hero"><div class="between"><span class="small-label">Heart rate</span><span class="status-tag" id="active-status"></span></div><div class="between"><div class="hr"><span id="active-hr">-</span><small>bpm</small></div><div><span class="small-label">Elapsed</span><div class="big-time" id="elapsed-clock"></div></div></div><p id="active-target"></p></div>'+
       targetSelector(w)+(!w.manual?'<div class="panel">'+HeartChart.markup()+'</div>':"")+
       '<div class="buttons expand">'+button("pause","Pause","secondary","")+button("finish","Finish workout","primary")+'</div>'+
-      '<div class="panel"><div class="stats">'+metric(w.avgHr??"—","Average bpm")+metric(w.maxHr??"—","Maximum bpm")+metric("—","Time in current target")+'</div><details class="analysis-details"><summary>Time at HR intensity</summary><div id="zone-chips"></div><p class="cue" id="active-coverage"></p><p class="cue" id="phase-time"></p><p class="cue" id="active-kcal"></p></details><p class="cue" id="warning"></p></div>'+
+      '<div class="panel"><div class="stats">'+metric(w.avgHr??"-","Average bpm")+metric(w.maxHr??"-","Maximum bpm")+metric("Pending","Time in current target")+'</div><details class="analysis-details"><summary>Time at HR intensity</summary><div id="zone-chips"></div><p class="cue" id="active-coverage"></p><p class="cue" id="phase-time"></p><p class="cue" id="active-kcal"></p></details><p class="cue" id="warning"></p></div>'+
       button("markNow","Mark workout","secondary")+
       (!w.manual?button("ecg",ic("sensor")+"Live ECG","secondary"):"")+button("discardAsk","Discard workout","quiet")+'</section>';
     updateActive();
@@ -262,18 +262,18 @@
     const bpm=w.paused||w.manual||sensor.contact===false||sensor.state!=="receiving"?null:sensor.bpm, t=w.currentTarget||w.config.target||{};
     const bounds=(w.zoneDisplayProfile||w.config.zoneProfile)?.bounds||[];
     const zone=bpm==null?"":P.zoneAt(bpm,bounds)||"Unclassified";
-    set("active-hr",bpm??"—");
+    set("active-hr",bpm??"-");
     const band=range(t), limits=band&&bpm!=null?(t.min!=null&&bpm<t.min?"Below target":t.max!=null&&bpm>t.max?"Above target":"In target"):"";
-    set("active-status",w.paused?"Paused":w.manual?"Manual":bpm==null?(sensor.state==="stale"?"Stale reading":"Waiting for HR"):["Live",zone].filter(Boolean).join(" · "));
-    set("active-target",[t.resolved?target(t):["No target",t.cue].filter(Boolean).join(" · "),limits].filter(Boolean).join(" · "));
-    set("elapsed-clock",time(w.elapsedMs));set("phase-time",w.phaseName?w.phaseName+" · "+time(w.phaseRemainingMs)+" left":"");
+    set("active-status",w.paused?"Paused":w.manual?"Manual":bpm==null?(sensor.state==="stale"?"Stale reading":"Waiting for HR"):["Live",zone].filter(Boolean).join(", "));
+    set("active-target",[t.resolved?target(t):["No target",t.cue].filter(Boolean).join(", "),limits].filter(Boolean).join(", "));
+    set("elapsed-clock",time(w.elapsedMs));set("phase-time",w.phaseName?w.phaseName+", "+time(w.phaseRemainingMs)+" left":"");
     const pause=main.querySelector('[data-action="pause"]');if(pause)pause.textContent=w.paused?"Resume":"Pause";
     const stats=main.querySelectorAll(".stats .stat b");
-    [w.avgHr??"—",w.maxHr??"—",t.resolved?time(w.currentTargetTimeMs??0):"No target"].forEach((v,i)=>{if(stats[i])stats[i].textContent=v;});
-    set("active-kcal",w.kcal==null?"":"Estimated energy · "+w.kcal+" kcal");
+    [w.avgHr??"-",w.maxHr??"-",t.resolved?time(w.currentTargetTimeMs??0):"No target"].forEach((v,i)=>{if(stats[i])stats[i].textContent=v;});
+    set("active-kcal",w.kcal==null?"":"Estimated energy, "+w.kcal+" kcal");
     const chips=document.getElementById("zone-chips");if(chips&&chips.closest("details").open)chips.innerHTML=intensity(w);
     for(const b of main.querySelectorAll(".quick-target button"))b.setAttribute("aria-pressed",String(b.dataset.value===(w.targetChanges?.at(-1)?.choice||"planned")));
-    set("active-coverage","Active "+time(w.activeMs)+(w.manual?"":" · Missing "+time(w.missingMs)+" · Unclassified "+time(w.unclassifiedMs)+(t.resolved?" · In target "+time(w.timeInTargetMs):"")));
+    set("active-coverage","Active "+time(w.activeMs)+(w.manual?"":", Missing "+time(w.missingMs)+", Unclassified "+time(w.unclassifiedMs)+(t.resolved?", In target "+time(w.timeInTargetMs):"")));
     set("warning",w.ecgWarning||liveWarning||"");
     if(!w.manual)updateChart(w,true);
   }
@@ -309,11 +309,11 @@
     const span=Math.max(400,...pts.map(p=>Math.abs(p[1])));
     plot(document.getElementById("ecg-chart"),pts,-8,0,-span,span,"ecg");
     set("volts","±"+Math.ceil(span)+" µV");
-    set("ecg-readout",(workout.paused?"Paused":sensor.ecgMessage||cap(sensor.ecgState||"Waiting"))+(sensor.sampleRateHz?" · "+sensor.sampleRateHz+" Hz":"")+(workout.rawEcgEnabled?" · Saving raw ECG":""));
+    set("ecg-readout",(workout.paused?"Paused":sensor.ecgMessage||cap(sensor.ecgState||"Waiting"))+(sensor.sampleRateHz?", "+sensor.sampleRateHz+" Hz":"")+(workout.rawEcgEnabled?", Saving raw ECG":""));
   }
   const dateStamp = ms => new Date(ms).toLocaleString("en-GB",{timeZone:"Europe/Helsinki",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
   function openFinish() {
-    openSheet("finish","Finish workout",'<div class="stack"><p class="subtext">'+esc(workout.title)+' · '+time(workout.activeMs)+' active</p>'+A.contextFields(workout)+button("save","Finish and save","primary")+button("cancel","Keep recording","secondary")+'</div>');
+    openSheet("finish","Finish workout",'<div class="stack"><p class="subtext">'+esc(workout.title)+', '+time(workout.activeMs)+' active</p>'+A.contextFields(workout)+button("save","Finish and save","primary")+button("cancel","Keep recording","secondary")+'</div>');
   }
   async function finish() {
     const context=A.readContext(sheetBody);if(!context)return;
@@ -339,7 +339,7 @@
     main.innerHTML='<div class="masthead"><div><p class="kicker">Training log</p><h1>History</h1></div>'+button("exportAll",ic("export")+"Export","secondary")+'</div><div class="history-grid"><section class="history-workouts"><div class="section-heading"><h2>Workouts</h2>'+button("logManual",ic("plus")+"Log workout","text-action")+'</div>'+
       '<div class="history-tools"><div class="history-switch" role="group" aria-label="Workout history view">'+["list","calendar"].map(mode=>'<button '+action("historyMode",mode)+' aria-pressed="'+(historyMode===mode)+'">'+ic(mode==="calendar"?"week":"history")+cap(mode)+'</button>').join("")+'</div>'+sampleButton+'</div><div id="history-workouts"></div></section>'+
       '<div class="stack"><section class="panel"><div class="section-heading"><h2>This week</h2></div><div class="stats">'+metric(duration(completed),"Completed")+metric(duration(planned),"Planned")+metric(weekSessions.length,"Workouts")+'</div>'+(Object.keys(bySport).length?'<ul class="row-list">'+Object.entries(bySport).map(([k,ms])=>'<li><span>'+esc(sports[k]||k)+'</span><span>'+time(ms)+'</span></li>').join("")+'</ul>':"")+'</section>'+
-      '<section class="panel"><div class="section-heading"><h2>Cooper test</h2>'+button("cooper",ic("plus")+"Result","text-action")+'</div><div class="stats">'+metric(tests.length?tests[0].metres+" m":"—","Latest")+metric(tests.length?tests.reduce((best,t)=>Math.max(best,t.metres),0)+" m":"—","Best")+'</div>'+(tests.length?'<ul class="row-list">'+tests.map(t=>'<li><span>'+esc(t.date)+'</span><span>'+esc(t.metres)+' m</span></li>').join("")+'</ul>':'<p class="cue">Record a distance when you have a test result.</p>')+'</section></div></div>';
+      '<section class="panel"><div class="section-heading"><h2>Cooper test</h2>'+button("cooper",ic("plus")+"Result","text-action")+'</div><div class="stats">'+metric(tests.length?tests[0].metres+" m":"No result","Latest")+metric(tests.length?tests.reduce((best,t)=>Math.max(best,t.metres),0)+" m":"No result","Best")+'</div>'+(tests.length?'<ul class="row-list">'+tests.map(t=>'<li><span>'+esc(t.date)+'</span><span>'+esc(t.metres)+' m</span></li>').join("")+'</ul>':'<p class="cue">Record a distance when you have a test result.</p>')+'</section></div></div>';
     showHistoryMode();
     mountProgress();
   }
@@ -350,7 +350,7 @@
       HistoryCalendar.render(host,sessions,{onOpen:id=>act("detail",id),plannedDay:P.day,today:P.today(),sportIcon:ic,sportNames:sports});
       return;
     }
-    host.innerHTML='<div class="panel workout-list">'+(sessions.length?sessions.map(s=>'<button class="line-item"'+action("detail",s.id)+'><span class="sport-icon '+esc(s.sport)+'">'+ic(s.sport)+'</span><span><strong>'+esc(s.title)+'</strong><small>'+esc(dateStamp(s.startMs))+' · '+esc(sports[s.sport]||s.sport)+'</small><small>'+time(s.activeMs)+(s.avgHr!=null?' · '+s.avgHr+' bpm':'')+(s.kcal!=null?' · ~'+s.kcal+' kcal':'')+'</small></span>'+ic("arrow")+'</button>').join(""):'<div class="empty"><strong>No workouts recorded yet</strong>Finished workouts will appear here.</div>')+'</div>';
+    host.innerHTML='<div class="panel workout-list">'+(sessions.length?sessions.map(s=>'<button class="line-item"'+action("detail",s.id)+'><span class="sport-icon '+esc(s.sport)+'">'+ic(s.sport)+'</span><span><strong>'+esc(s.title)+'</strong><small>'+esc(dateStamp(s.startMs))+', '+esc(sports[s.sport]||s.sport)+'</small><small>'+time(s.activeMs)+(s.avgHr!=null?', '+s.avgHr+' bpm':'')+(s.kcal!=null?', ~'+s.kcal+' kcal':'')+'</small></span>'+ic("arrow")+'</button>').join(""):'<div class="empty"><strong>No workouts recorded yet</strong>Finished workouts will appear here.</div>')+'</div>';
   }
   function mountProgress() {
     const box=document.createElement("details");box.className="panel analysis-details";box.innerHTML='<summary>Progress & comparisons</summary><div></div>';
@@ -361,18 +361,18 @@
     detail=rec("detail",{id:detailId,pagedChart:true,zoneProfiles:P.zoneProfiles()}).session;if(!detail){detailId=null;historyView();return;}
     const s=detail,c=s.config||{}, partial=s.calorieMethod==="hr"&&s.calorieCoverageMs<s.activeMs;
     const onboard=s.entryType==="h10-memory";
-    main.innerHTML='<section class="record-detail stack">'+button("nav",ic("back")+"All workouts","text-action","history")+'<div class="masthead"><div><p class="kicker">'+esc(dateStamp(s.startMs))+'</p><h1>'+esc(s.title)+'</h1><p class="cue">'+esc(sports[s.sport]||s.sport)+' · '+(s.manual?"Manual entry":onboard?"H10 memory":"Polar H10 live")+'</p></div></div>'+
-      '<section class="panel stack"><div class="stats">'+metric(time(s.activeMs),"Active time")+metric(s.avgHr??"—","Average bpm")+metric(s.maxHr??"—","Maximum bpm")+'</div><p class="subtext">Elapsed '+time(s.elapsedMs)+' · '+(s.kcal!=null?"~"+s.kcal+" kcal":"— kcal")+' · '+esc(s.calorieMethod==="off"?"estimates off":s.calorieMethod+" estimate")+(partial?" · partial":"")+'</p>'+button("calories","Calculation details","text-action")+'</section>'+
-      '<section class="panel">'+(s.manual?'<h2>Heart rate</h2><p class="cue">No sensor recording.</p>':HeartChart.markup())+'<p class="cue">Valid coverage '+time(s.coverageMs)+' · Missing '+time(s.missingMs)+'</p>'+
+    main.innerHTML='<section class="record-detail stack">'+button("nav",ic("back")+"All workouts","text-action","history")+'<div class="masthead"><div><p class="kicker">'+esc(dateStamp(s.startMs))+'</p><h1>'+esc(s.title)+'</h1><p class="cue">'+esc(sports[s.sport]||s.sport)+', '+(s.manual?"Manual entry":onboard?"H10 memory":"Polar H10 live")+'</p></div></div>'+
+      '<section class="panel stack"><div class="stats">'+metric(time(s.activeMs),"Active time")+metric(s.avgHr??"-","Average bpm")+metric(s.maxHr??"-","Maximum bpm")+'</div><p class="subtext">Elapsed '+time(s.elapsedMs)+', '+(s.kcal!=null?"~"+s.kcal+" kcal":"calories unavailable")+', '+esc(s.calorieMethod==="off"?"estimates off":s.calorieMethod+" estimate")+(partial?", partial":"")+'</p>'+button("calories","Calculation details","text-action")+'</section>'+
+      '<section class="panel">'+(s.manual?'<h2>Heart rate</h2><p class="cue">No sensor recording.</p>':HeartChart.markup())+'<p class="cue">Valid coverage '+time(s.coverageMs)+', Missing '+time(s.missingMs)+'</p>'+
       (s.gaps?.length?'<details><summary>Recording events ('+s.gaps.length+')</summary><ul class="row-list">'+s.gaps.map(g=>'<li><span>'+esc(cap((g.reason||"Acquisition break").replaceAll("_"," ")))+'</span><span>'+esc(g.untilHostUtcMs?time(Math.max(0,g.untilHostUtcMs-g.hostUtcMs)):time(g.activeMs))+'</span></li>').join("")+'</ul></details>':"")+'</section>'+
-      '<section class="panel stack"><h2>Time at HR intensity</h2><small>'+esc(s.reclassifiedZones?"Reclassified using selected profile":s.zoneNote)+' · '+esc((A.readProfile(s).bounds||[]).map(x=>x??"—").join(" / "))+' bpm</small><div>'+intensity(s)+'</div><p class="subtext">Unclassified '+time(s.reclassifiedZones?.unclassifiedMs??s.unclassifiedMs)+'</p>'+
+      '<section class="panel stack"><h2>Time at HR intensity</h2><small>'+esc(s.reclassifiedZones?"Reclassified using selected profile":s.zoneNote)+', '+esc((A.readProfile(s).bounds||[]).map(x=>x??"-").join(" / "))+' bpm</small><div>'+intensity(s)+'</div><p class="subtext">Unclassified '+time(s.reclassifiedZones?.unclassifiedMs??s.unclassifiedMs)+'</p>'+
       (!s.manual&&s.coverageMs>0?button(s.reclassifiedZones?"originalZones":"chooseZones",s.reclassifiedZones?"Use original zones":"Reclassify with a current profile","quiet"):"")+
-      '<details><summary>Workout targets</summary><p>Planned · '+esc(c.target?.resolved?target(c.target):["No target",c.target?.cue].filter(Boolean).join(" · "))+'</p>'+
-      (s.targetChanges||[]).map(e=>'<p>'+time(e.elapsedMs)+' · '+esc(e.choice==="planned"?"Return to plan":target(e.target))+'</p>').join("")+
-      (s.timeInTargetMs||c.target?.resolved||s.targetChanges?.length?'<p>Time in effective targets · '+time(s.timeInTargetMs)+'</p>':"")+'</details></section>'+
+      '<details><summary>Workout targets</summary><p>Planned, '+esc(c.target?.resolved?target(c.target):["No target",c.target?.cue].filter(Boolean).join(", "))+'</p>'+
+      (s.targetChanges||[]).map(e=>'<p>'+time(e.elapsedMs)+', '+esc(e.choice==="planned"?"Return to plan":target(e.target))+'</p>').join("")+
+      (s.timeInTargetMs||c.target?.resolved||s.targetChanges?.length?'<p>Time in effective targets, '+time(s.timeInTargetMs)+'</p>':"")+'</details></section>'+
       '<section class="panel stack"><div class="section-heading"><h2>Annotations</h2>'+button("addAnnotation","Add","text-action")+'</div>'+
       (s.annotations||[]).map(a=>'<div class="annotation-row"><span><strong>'+esc(a.label)+'</strong><small>'+time(a.startMs)+(a.endMs!=null?' – '+time(a.endMs):'')+'</small></span>'+button("editAnnotation","Edit","text-action",a.id)+button("removeAnnotationAsk","Remove","text-action",a.id)+'</div>').join("")+'</section>'+
-      '<details class="panel analysis-details"><summary>Effort & context</summary>'+A.contextSummary(s)+(c.notes?'<p>Planned · '+esc(c.notes)+'</p>':"")+button("context","Edit details","secondary")+'</details>'+
+      '<details class="panel analysis-details"><summary>Effort & context</summary>'+A.contextSummary(s)+(c.notes?'<p>Planned, '+esc(c.notes)+'</p>':"")+button("context","Edit details","secondary")+'</details>'+
       '<section class="panel stack"><h2>Export session</h2><div class="buttons">'+button("sessionExport","Summary JSON","secondary","summary")+button("sessionExport",onboard?"Sensor HR CSV":"HR & RR CSV","secondary","data")+(s.rawEcgBytes?button("sessionExport","Raw ECG CSV","secondary","ecg"):"")+'</div>'+(s.rawEcgBytes?button("deleteRawAsk","Delete raw ECG ("+Math.ceil(s.rawEcgBytes/1024)+" KB)","quiet"):"")+'</section>'+button("deleteAsk","Delete workout","quiet")+'</section>';
     if(!s.manual)updateChart(s,false);
   }
@@ -481,7 +481,7 @@
       }
       case "chooseZones":{
         const profiles=P.zoneProfiles(),choices=Object.entries(profiles).filter(([,z])=>z.bounds?.length===4&&z.bounds.every(Number.isFinite));
-        openSheet("chooseZones","Reclassify recorded heart rate",'<form id="reclassify" class="stack"><label class="field">Use current profile<select name="sport">'+choices.map(([key,z])=>'<option value="'+esc(key)+'" '+(key===detail.sport?'selected':'')+'>'+esc(sports[key]||key)+' · '+z.bounds.join(" / ")+'</option>').join("")+'</select></label><p class="subtext">Save a separate five-zone analysis for this workout. Your original summary remains available.</p><button class="primary">Calculate five zones</button></form>');
+        openSheet("chooseZones","Reclassify recorded heart rate",'<form id="reclassify" class="stack"><label class="field">Use current profile<select name="sport">'+choices.map(([key,z])=>'<option value="'+esc(key)+'" '+(key===detail.sport?'selected':'')+'>'+esc(sports[key]||key)+', '+z.bounds.join(" / ")+'</option>').join("")+'</select></label><p class="subtext">Save a separate five-zone analysis for this workout. Your original summary remains available.</p><button class="primary">Calculate five zones</button></form>');
         document.getElementById("reclassify").onsubmit=e=>{e.preventDefault();const sport=e.currentTarget.elements.sport.value;if(profiles[sport]&&rec("reclassify",{id:detailId,profile:{...profiles[sport],sport}}).ok){closeSheet();detailView();}};
         break;
       }
@@ -504,7 +504,7 @@
       case "calories": {
         const s=detail,c=s.config?.calorie||{};
         openSheet("calories","Session energy",'<div class="stack"><p>'+esc(s.calorieMethod==="activity"?"Gross energy includes the resting component. MET × recorded weight (kg) × active hours.":s.calorieMethod==="hr"?"Keytel’s submaximal exercise equation estimates energy only during eligible steady aerobic HR coverage.":"Calorie estimates were switched off.")+'</p>'+
-          (s.calorieMethod==="activity"?'<p>'+esc(c.description||c.label||"Activity")+' · '+esc(c.code||s.config.activityCode)+' · '+esc(c.met)+' MET · '+esc(s.config.profile.weightKg)+' kg</p>':"")+'<p class="subtext">'+esc(s.calorieVersion)+' · Estimable '+time(s.calorieCoverageMs)+' of '+time(s.activeMs)+'</p></div>');break;
+          (s.calorieMethod==="activity"?'<p>'+esc(c.description||c.label||"Activity")+', '+esc(c.code||s.config.activityCode)+', '+esc(c.met)+' MET, '+esc(s.config.profile.weightKg)+' kg</p>':"")+'<p class="subtext">'+esc(s.calorieVersion)+', Estimable '+time(s.calorieCoverageMs)+' of '+time(s.activeMs)+'</p></div>');break;
       }
     }
   }

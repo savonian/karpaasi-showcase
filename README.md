@@ -4,7 +4,7 @@ I built KARPAASI to see how much of each workout I actually spent at a given int
 
 <img src="docs/images/cycling-intervals.png" width="385" alt="The running Android app showing a labelled synthetic cycling session, its heart-rate chart in bpm, a gap in coverage and a five-zone legend.">
 
-*Android 14 emulator, running the public app. The sample generates three four-minute efforts and a 30-second gap in a 30-minute session.* [Watch the Android walkthrough](https://github.com/savonian/karpaasi-showcase/releases/download/v1.3.1/KARPAASI-demo.mp4)
+*Android 14 emulator, running the public app. The sample generates three four-minute efforts and a 30-second gap in a 30-minute session.* [Watch the Android walkthrough](https://github.com/savonian/karpaasi-showcase/releases/download/v1.3.2/KARPAASI-demo.mp4)
 
 ## Try it without a strap
 
@@ -24,10 +24,10 @@ Each sport has editable intensity boundaries. Workout details show saved targets
 
 ## Inside the Android app
 
-A Kotlin adapter talks to the Polar BLE SDK. A Java foreground service journals live sessions and sensor events in SQLite. The Android activity hosts a bundled HTML/CSS/JavaScript interface in a WebView with local JavaScript bridges. The planner uses WebView local storage; raw ECG samples go into separate app-private files. The app opens and records offline. [Android source](app/src/main/java/fi/karpaasi/app) · [Bundled interface](app/src/main/assets)
+A Kotlin adapter talks to the Polar BLE SDK. A Java foreground service journals live sessions and sensor events in SQLite. The Android activity hosts a bundled HTML/CSS/JavaScript interface in a WebView with local JavaScript bridges. The planner uses WebView local storage; raw ECG samples go into separate app-private files. The app opens and records offline. [Android source](app/src/main/java/fi/karpaasi/app) and [Bundled interface](app/src/main/assets)
 
 - **Keep the original workout reproducible.** Each recording stores its zone settings. Reclassifying it adds a separate result, so later edits to a profile leave the original distribution available. [Zone projection and reclassification](app/src/main/java/fi/karpaasi/app/HistoryZones.java)
-- **Make gaps visible.** The chart reads the journal in pages. Statistics use intervals with valid measurements and report missing time. The synthetic viewer feeds the same chart a deliberate interruption. [Journal reader](app/src/main/java/fi/karpaasi/app/HeartRateSeries.java) · [Chart model](app/src/main/assets/heart-model.js)
+- **Make gaps visible.** The chart reads the journal in pages. Statistics use intervals with valid measurements and report missing time. The synthetic viewer feeds the same chart a deliberate interruption. [Journal reader](app/src/main/java/fi/karpaasi/app/HeartRateSeries.java) and [Chart model](app/src/main/assets/heart-model.js)
 - **Make strap transfers retryable.** The memory workflow persists the association with the exercise, verifies the imported sample count and digest, and only then clears the matching sensor copy. [Import workflow](app/src/main/java/fi/karpaasi/app/H10MemoryWorkflow.kt)
 
 ## Build and run
@@ -50,8 +50,8 @@ On Windows use `.\gradlew.bat` in place of `./gradlew`. The showcase has its own
 node --test tests/*.test.cjs
 ```
 
-The Android suite uses synthetic callbacks and SQLite to exercise pause, disconnect, recovery, persistence, memory import and export. The Node suite covers the planner, zones, report generation and chart model. Mobile Chromium tests exercise the packaged interface and verify the synthetic session stays isolated. The workflow includes the browser installation and the commands used in CI. [Android workflow](.github/workflows/android.yml) · [Tests](tests)
+The Android suite uses synthetic callbacks and SQLite to exercise pause, disconnect, recovery, persistence, memory import and export. The Node suite covers the planner, zones, report generation and chart model. Mobile Chromium tests exercise the packaged interface and verify the synthetic session stays isolated. The workflow includes the browser installation and the commands used in CI. [Android workflow](.github/workflows/android.yml) and [Tests](tests)
 
 This is a runnable public edition of my personal app. I defined the training workflows, hardware requirements and export format and used AI coding assistance for implementation, tests and documentation. The original repository retains my private configuration and release history. This edition starts with a blank athlete profile and calendar. Calendar dates use Helsinki time. The emulator can exercise the UI and offline flows; physical H10 pairing, radio reconnect, ECG acquisition and a phone-free transfer require a strap.
 
-Bundled fonts and the Polar SDK retain their original notices. [Font notices](app/src/main/assets/type) · [Polar SDK notice](app/src/main/assets/licenses/Polar_SDK_License.txt)
+Bundled fonts and the Polar SDK retain their original notices. [Font notices](app/src/main/assets/type) and [Polar SDK notice](app/src/main/assets/licenses/Polar_SDK_License.txt)

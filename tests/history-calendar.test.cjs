@@ -74,7 +74,7 @@ test("repeated local start times carry the correct offsets, legacy unknown links
   assert.match(host.innerHTML,/03:15 UTC\+3/);assert.match(host.innerHTML,/03:15 UTC\+2/);
   assert.match(host.innerHTML,/Bike &lt;easy&gt;/);assert.doesNotMatch(host.innerHTML,/<easy>/);
   assert.equal(host.innerHTML.match(/Unplanned/g).length,1);
-  assert.match(host.innerHTML,/2 completed workouts · 2 min active/);
+  assert.match(host.innerHTML,/2 completed workouts, 2 min active/);
   render(host,[],options);assert.doesNotMatch(host.innerHTML,/Bike &lt;easy&gt;|>Unplanned</);
   assert.match(host.innerHTML,/No completed workouts/);
 });

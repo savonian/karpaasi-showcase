@@ -327,7 +327,7 @@ class PolarSensor private constructor(private val app: Context) {
             connected = id
             remembered = id
             prefs.edit().putString("remembered", id).apply()
-            setState("connected", "Connected · waiting for heart rate")
+            setState("connected", "Connected, waiting for heart rate")
             // A parked GATT connection can already have PSFTP ready when connected is delivered.
             if (api?.isFeatureReady(id, PolarBleSdkFeature.FEATURE_POLAR_H10_EXERCISE_RECORDING) == true) {
                 onMemoryReady()
@@ -341,12 +341,12 @@ class PolarSensor private constructor(private val app: Context) {
             clearConnection()
             if (independentRecording) {
                 wanted = null
-                setState("disconnected","H10 disconnected · check memory when you return")
+                setState("disconnected","H10 disconnected. Check memory when you return.")
             } else if (info.recoveryAction == PolarBleRecoveryAction.REMOVE_PAIRING_AND_PAIR_AGAIN) {
                 wanted = null
                 setState("error", "Remove the old Bluetooth pairing and reconnect.")
             } else {
-                setState("reconnecting", "Signal lost · reconnecting")
+                setState("reconnecting", "Signal lost. Reconnecting")
                 // A closed session is safe to reopen. An already opening session is ignored by the SDK.
                 if (requirements() == null) api?.connectToDevice(polarDeviceInfo.deviceId)
             }
@@ -406,7 +406,7 @@ class PolarSensor private constructor(private val app: Context) {
                                 listener?.onHr(segment, utc, mono, sample.hr, sample.rrsMs.toIntArray(), contact)
                             }
                             setState("receiving", when {
-                                contact == false -> "H10 connected · check strap contact"
+                                contact == false -> "H10 connected. Check strap contact."
                                 bpm == null -> "Waiting for a valid heart rate"
                                 else -> "Receiving heart rate"
                             })

@@ -67,7 +67,7 @@
       const count = report?.sessionCount || 0;
       el(".export-count").textContent = message || (count ?
         count + (count === 1 ? " completed workout" : " completed workouts") +
-          (report.firstDate ? " · " + report.firstDate + (report.lastDate && report.lastDate !== report.firstDate ? " – " + report.lastDate : "") : "") :
+          (report.firstDate ? ", " + report.firstDate + (report.lastDate && report.lastDate !== report.firstDate ? " – " + report.lastDate : "") : "") :
         "No completed workouts in this period.");
       copied = new Set();
       part.replaceChildren();

@@ -77,7 +77,7 @@
     return {days,months,links,latest};
   }
   function shortDuration(ms) {
-    if (ms==null) return "—";
+    if (ms==null) return "Unknown";
     const seconds=Math.floor(ms/1000),minutes=Math.floor(seconds/60),hours=Math.floor(minutes/60);
     if (!minutes) return seconds+" s";
     return hours ? hours+" h"+(minutes%60?" "+minutes%60+" min":"") : minutes+" min";
@@ -102,7 +102,7 @@
       const sport=s.sport || s.config?.sport;
       return '<button type="button" class="hc-workout" data-hc-workout="'+esc(s.id)+'">'+icon(sport)+
         '<span class="hc-text"><strong>'+esc(s.title || s.config?.title || sportName(sport))+'</strong><small>'+
-        esc([startTime(s.startMs,date),sportName(sport),source].filter(Boolean).join(" · "))+'</small></span><span class="hc-time">'+
+        esc([startTime(s.startMs,date),sportName(sport),source].filter(Boolean).join(", "))+'</small></span><span class="hc-time">'+
         esc(shortDuration(durationMs(s)))+'</span>'+chevron("next")+'</button>';
     }
     function planRows(date,hasRecords) {
@@ -115,8 +115,8 @@
           const status=links.length ? plural(links.length,"recording") : statusNames[item.status] || "Planned";
           const when=item.time || (item.placement && item.placement!=="anytime" ? item.placement : "");
           const otherDays=links.filter(link=>link.date!==date).map(({session:s,date:d})=>
-            '<button type="button" class="hc-linked" data-hc-workout="'+esc(s.id)+'">Recorded '+esc(shortDate.format(dateAtNoon(d)))+' · '+esc(startTime(s.startMs,d))+chevron("next")+'</button>').join("");
-          return '<li><strong>'+esc(item.title)+'</strong><small>'+esc([when,sportName(item.sport),item.minutes!=null?item.minutes+" min":"",status].filter(Boolean).join(" · "))+'</small>'+otherDays+'</li>';
+            '<button type="button" class="hc-linked" data-hc-workout="'+esc(s.id)+'">Recorded '+esc(shortDate.format(dateAtNoon(d)))+', '+esc(startTime(s.startMs,d))+chevron("next")+'</button>').join("");
+          return '<li><strong>'+esc(item.title)+'</strong><small>'+esc([when,sportName(item.sport),item.minutes!=null?item.minutes+" min":"",status].filter(Boolean).join(", "))+'</small>'+otherDays+'</li>';
         }).join("")+'</ul></details>';
     }
     function draw(focusSelector) {
@@ -136,10 +136,10 @@
       host.innerHTML='<section class="panel hc-panel" aria-label="Workout calendar"><div class="hc-toolbar"><h2 class="hc-month">'+
         '<span aria-hidden="true">'+esc(monthName.format(dateAtNoon(month+"-01")))+'</span>'+chevron("down")+
         '<select aria-label="Jump to training month" data-hc-month>'+jumps.map(m=>'<option value="'+m+'"'+(m===month?" selected":"")+'>'+
-        esc(monthName.format(dateAtNoon(m+"-01"))+" · "+plural(index.months.get(m)?.count || 0,"workout"))+'</option>').join("")+'</select></h2>'+
+        esc(monthName.format(dateAtNoon(m+"-01"))+", "+plural(index.months.get(m)?.count || 0,"workout"))+'</option>').join("")+'</select></h2>'+
         '<div class="hc-controls">'+(selection!==today?'<button type="button" class="hc-today" data-hc-nav="today">Today</button>':'')+
         '<button type="button" aria-label="Previous month" data-hc-nav="prev">'+chevron("prev")+'</button><button type="button" aria-label="Next month" data-hc-nav="next">'+chevron("next")+'</button></div></div>'+
-        '<p class="hc-summary">'+esc(plural(count,"completed workout")+" · "+total)+'</p>'+
+        '<p class="hc-summary">'+esc(plural(count,"completed workout")+", "+total)+'</p>'+
         '<div class="hc-grid" role="group" aria-label="Workout days">'+weekdays.map(day=>'<span class="hc-weekday" aria-hidden="true">'+day+'</span>').join("")+
         '<span class="hc-blank" aria-hidden="true"></span>'.repeat(offset)+cells+'</div>'+
         '<section class="hc-agenda" aria-label="Selected day"><h3>'+esc(dateName.format(dateAtNoon(selection)))+'</h3>'+
